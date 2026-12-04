@@ -81,7 +81,7 @@ def main(argv=None) -> int:
                     help="confidence threshold sent to the service (default 0: keep everything)")
     ap.add_argument("--include-test", action="store_true",
                     help="also run rows with split=test (final locked run only)")
-    ap.add_argument("--condition", nargs="+", choices=("printed", "handwritten", "screen", "synthetic"),
+    ap.add_argument("--condition", nargs="+", choices=("printed", "handwritten", "screen", "synthetic", "rendered", "rendered_blur"),
                     help="only run these conditions (default: every row that has a photo)")
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--energy", action="store_true",

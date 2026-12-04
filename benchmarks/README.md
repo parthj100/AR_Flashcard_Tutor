@@ -1,6 +1,6 @@
 # Photo pilot: running and scoring
 
-This page covers the photo pilot. For the typeset-image benchmark, see
+This page covers the photo pilot, then the combined benchmark. For energy, see
 [`ocr_eval/README.md`](ocr_eval/README.md).
 
 With the OCR service running, [`benchmarks/run_ocr.py`](run_ocr.py) sends every photo in a
@@ -26,7 +26,7 @@ reports the model-loading warm-up separately. Each output row records the model,
 and any error.
 
 - `ocr_*.csv` (the runner's output, or your own): `image_id, problem_id, model, condition, hypothesis`, where condition is
-  `printed`, `handwritten`, `screen` or `synthetic`. Optional: `split` (`dev`/`test`), `energy_j`,
+  `printed`, `handwritten`, `screen`, `synthetic`, `rendered` or `rendered_blur`. Optional: `split` (`dev`/`test`), `energy_j`,
   `latency_ms`, plus any metadata columns (device, lighting, angle, writer), which are carried through.
 
 Rows with `split=test` are skipped unless you pass `--include-test`, so the held-out set stays untouched
@@ -69,3 +69,30 @@ Tests:
 .venv/bin/python -m unittest discover -s benchmarks/ocr_eval -p "test_*.py"
 .venv/bin/python -m unittest discover -s OCR -p "test_*.py"
 ```
+
+# Combined benchmark: typeset images and photos of the same problems
+
+Compares clean images, blurred images and real photos of the same 30 problems, so the image is what
+changes. From the repo root:
+
+```bash
+.venv/bin/python data/tools/render_typeset.py
+.venv/bin/python benchmarks/read_images.py          # about 15 minutes
+.venv/bin/python benchmarks/compare_conditions.py
+```
+
+For energy, see [`ocr_eval/README.md`](ocr_eval/README.md). The results are in
+[`data/pilot/results/combined/summary.md`](../data/pilot/results/combined/summary.md).
+
+Critical errors are counted by [`scoring.py`](scoring.py), which now has both scoring rules:
+
+- Numbers and symbols are compared **in order**, so scrambled text is caught.
+- A 0 or 1 inside a word is a **spelling slip** ("t0" for "to"), not a wrong number, if fixing it gives a
+  word from the correct text.
+
+Read the numbers with care:
+
+- The printed photos have text showing through from the next sheet, so their numbers are too low.
+- Only 13 problems have a handwritten photo, and 10 of those are math-symbol problems. Compare
+  handwriting with the 13-problem table only.
+- The printed sheets use the same fonts as the typeset images, but not the same line breaks.

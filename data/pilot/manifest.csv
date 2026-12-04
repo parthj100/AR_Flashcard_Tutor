@@ -1,37 +1,37 @@
 image_id,problem_id,shot,condition,split,path,device,lighting,angle,writer,notes
-gsm-0563_printed,gsm-0563,1,printed,dev,photos/gsm-0563_printed.jpg,,,,,
-gsm-0988_printed,gsm-0988,2,printed,dev,photos/gsm-0988_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1083_printed,gsm-1083,3,printed,dev,photos/gsm-1083_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0574_printed,gsm-0574,4,printed,dev,photos/gsm-0574_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0541_printed,gsm-0541,5,printed,dev,photos/gsm-0541_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0669_printed,gsm-0669,6,printed,dev,photos/gsm-0669_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1279_printed,gsm-1279,7,printed,dev,photos/gsm-1279_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0714_printed,gsm-0714,8,printed,dev,photos/gsm-0714_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0512_printed,gsm-0512,9,printed,dev,photos/gsm-0512_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0426_printed,gsm-0426,10,printed,dev,photos/gsm-0426_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0093_printed,gsm-0093,11,printed,dev,photos/gsm-0093_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1213_printed,gsm-1213,12,printed,dev,photos/gsm-1213_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0413_printed,gsm-0413,13,printed,dev,photos/gsm-0413_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0080_printed,gsm-0080,14,printed,dev,photos/gsm-0080_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0631_printed,gsm-0631,15,printed,dev,photos/gsm-0631_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1159_printed,gsm-1159,16,printed,dev,photos/gsm-1159_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0912_printed,gsm-0912,17,printed,dev,photos/gsm-0912_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1002_printed,gsm-1002,18,printed,dev,photos/gsm-1002_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1280_printed,gsm-1280,19,printed,dev,photos/gsm-1280_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1203_printed,gsm-1203,20,printed,dev,photos/gsm-1203_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-math-pre-0496_printed,math-pre-0496,21,printed,dev,photos/math-pre-0496_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-math-alg-0480_printed,math-alg-0480,22,printed,dev,photos/math-alg-0480_printed.jpg,,,,,
-math-alg-1185_printed,math-alg-1185,23,printed,dev,photos/math-alg-1185_printed.jpg,,,,,
-math-ialg-0647_printed,math-ialg-0647,24,printed,dev,photos/math-ialg-0647_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-math-pre-0816_printed,math-pre-0816,25,printed,dev,photos/math-pre-0816_printed.jpg,,,,,
-math-alg-1000_printed,math-alg-1000,26,printed,dev,photos/math-alg-1000_printed.jpg,,,,,
-math-ialg-0363_printed,math-ialg-0363,27,printed,dev,photos/math-ialg-0363_printed.jpg,,,,,
-math-pre-0555_printed,math-pre-0555,28,printed,dev,photos/math-pre-0555_printed.jpg,,,,,
-math-alg-0366_printed,math-alg-0366,29,printed,dev,photos/math-alg-0366_printed.jpg,,,,,
-math-ialg-0060_printed,math-ialg-0060,30,printed,dev,photos/math-ialg-0060_printed.jpg,,,,,
-gsm-0563_handwritten,gsm-0563,1,handwritten,dev,photos/gsm-0563_handwritten.jpg,,,,,
-gsm-0988_handwritten,gsm-0988,2,handwritten,dev,photos/gsm-0988_handwritten.jpg,,,,,
-gsm-1083_handwritten,gsm-1083,3,handwritten,dev,photos/gsm-1083_handwritten.jpg,,,,,
+gsm-0563_printed,gsm-0563,1,printed,dev,photos/printed/gsm-0563_printed.jpg,,,,,
+gsm-0988_printed,gsm-0988,2,printed,dev,photos/printed/gsm-0988_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1083_printed,gsm-1083,3,printed,dev,photos/printed/gsm-1083_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0574_printed,gsm-0574,4,printed,dev,photos/printed/gsm-0574_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0541_printed,gsm-0541,5,printed,dev,photos/printed/gsm-0541_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0669_printed,gsm-0669,6,printed,dev,photos/printed/gsm-0669_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1279_printed,gsm-1279,7,printed,dev,photos/printed/gsm-1279_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0714_printed,gsm-0714,8,printed,dev,photos/printed/gsm-0714_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0512_printed,gsm-0512,9,printed,dev,photos/printed/gsm-0512_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0426_printed,gsm-0426,10,printed,dev,photos/printed/gsm-0426_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0093_printed,gsm-0093,11,printed,dev,photos/printed/gsm-0093_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1213_printed,gsm-1213,12,printed,dev,photos/printed/gsm-1213_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0413_printed,gsm-0413,13,printed,dev,photos/printed/gsm-0413_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0080_printed,gsm-0080,14,printed,dev,photos/printed/gsm-0080_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0631_printed,gsm-0631,15,printed,dev,photos/printed/gsm-0631_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1159_printed,gsm-1159,16,printed,dev,photos/printed/gsm-1159_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-0912_printed,gsm-0912,17,printed,dev,photos/printed/gsm-0912_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1002_printed,gsm-1002,18,printed,dev,photos/printed/gsm-1002_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1280_printed,gsm-1280,19,printed,dev,photos/printed/gsm-1280_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+gsm-1203_printed,gsm-1203,20,printed,dev,photos/printed/gsm-1203_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+math-pre-0496_printed,math-pre-0496,21,printed,dev,photos/printed/math-pre-0496_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+math-alg-0480_printed,math-alg-0480,22,printed,dev,photos/printed/math-alg-0480_printed.jpg,,,,,
+math-alg-1185_printed,math-alg-1185,23,printed,dev,photos/printed/math-alg-1185_printed.jpg,,,,,
+math-ialg-0647_printed,math-ialg-0647,24,printed,dev,photos/printed/math-ialg-0647_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
+math-pre-0816_printed,math-pre-0816,25,printed,dev,photos/printed/math-pre-0816_printed.jpg,,,,,
+math-alg-1000_printed,math-alg-1000,26,printed,dev,photos/printed/math-alg-1000_printed.jpg,,,,,
+math-ialg-0363_printed,math-ialg-0363,27,printed,dev,photos/printed/math-ialg-0363_printed.jpg,,,,,
+math-pre-0555_printed,math-pre-0555,28,printed,dev,photos/printed/math-pre-0555_printed.jpg,,,,,
+math-alg-0366_printed,math-alg-0366,29,printed,dev,photos/printed/math-alg-0366_printed.jpg,,,,,
+math-ialg-0060_printed,math-ialg-0060,30,printed,dev,photos/printed/math-ialg-0060_printed.jpg,,,,,
+gsm-0563_handwritten,gsm-0563,1,handwritten,dev,photos/handwritten/gsm-0563_handwritten.jpg,,,,,
+gsm-0988_handwritten,gsm-0988,2,handwritten,dev,photos/handwritten/gsm-0988_handwritten.jpg,,,,,
+gsm-1083_handwritten,gsm-1083,3,handwritten,dev,photos/handwritten/gsm-1083_handwritten.jpg,,,,,
 gsm-0574_handwritten,gsm-0574,4,handwritten,dev,,,,,,
 gsm-0541_handwritten,gsm-0541,5,handwritten,dev,,,,,,
 gsm-0669_handwritten,gsm-0669,6,handwritten,dev,,,,,,
@@ -49,46 +49,46 @@ gsm-0912_handwritten,gsm-0912,17,handwritten,dev,,,,,,
 gsm-1002_handwritten,gsm-1002,18,handwritten,dev,,,,,,
 gsm-1280_handwritten,gsm-1280,19,handwritten,dev,,,,,,
 gsm-1203_handwritten,gsm-1203,20,handwritten,dev,,,,,,
-math-pre-0496_handwritten,math-pre-0496,21,handwritten,dev,photos/math-pre-0496_handwritten.jpg,,,,,
-math-alg-0480_handwritten,math-alg-0480,22,handwritten,dev,photos/math-alg-0480_handwritten.jpg,,,,,
-math-alg-1185_handwritten,math-alg-1185,23,handwritten,dev,photos/math-alg-1185_handwritten.jpg,,,,,
-math-ialg-0647_handwritten,math-ialg-0647,24,handwritten,dev,photos/math-ialg-0647_handwritten.jpg,,,,,
-math-pre-0816_handwritten,math-pre-0816,25,handwritten,dev,photos/math-pre-0816_handwritten.jpg,,,,,
-math-alg-1000_handwritten,math-alg-1000,26,handwritten,dev,photos/math-alg-1000_handwritten.jpg,,,,,
-math-ialg-0363_handwritten,math-ialg-0363,27,handwritten,dev,photos/math-ialg-0363_handwritten.jpg,,,,,
-math-pre-0555_handwritten,math-pre-0555,28,handwritten,dev,photos/math-pre-0555_handwritten.jpg,,,,,
-math-alg-0366_handwritten,math-alg-0366,29,handwritten,dev,photos/math-alg-0366_handwritten.jpg,,,,,
-math-ialg-0060_handwritten,math-ialg-0060,30,handwritten,dev,photos/math-ialg-0060_handwritten.jpg,,,,,
-gsm-0563_screen,gsm-0563,1,screen,dev,photos/gsm-0563_screen.jpg,,,,,
-gsm-0988_screen,gsm-0988,2,screen,dev,photos/gsm-0988_screen.jpg,,,,,
-gsm-1083_screen,gsm-1083,3,screen,dev,photos/gsm-1083_screen.jpg,,,,,
-gsm-0574_screen,gsm-0574,4,screen,dev,photos/gsm-0574_screen.jpg,,,,,
-gsm-0541_screen,gsm-0541,5,screen,dev,photos/gsm-0541_screen.jpg,,,,,
-gsm-0669_screen,gsm-0669,6,screen,dev,photos/gsm-0669_screen.jpg,,,,,
-gsm-1279_screen,gsm-1279,7,screen,dev,photos/gsm-1279_screen.jpg,,,,,
-gsm-0714_screen,gsm-0714,8,screen,dev,photos/gsm-0714_screen.jpg,,,,,
-gsm-0512_screen,gsm-0512,9,screen,dev,photos/gsm-0512_screen.jpg,,,,,
-gsm-0426_screen,gsm-0426,10,screen,dev,photos/gsm-0426_screen.jpg,,,,,
-gsm-0093_screen,gsm-0093,11,screen,dev,photos/gsm-0093_screen.jpg,,,,,
-gsm-1213_screen,gsm-1213,12,screen,dev,photos/gsm-1213_screen.jpg,,,,,
-gsm-0413_screen,gsm-0413,13,screen,dev,photos/gsm-0413_screen.jpg,,,,,
-gsm-0080_screen,gsm-0080,14,screen,dev,photos/gsm-0080_screen.jpg,,,,,
-gsm-0631_screen,gsm-0631,15,screen,dev,photos/gsm-0631_screen.jpg,,,,,
-gsm-1159_screen,gsm-1159,16,screen,dev,photos/gsm-1159_screen.jpg,,,,,
-gsm-0912_screen,gsm-0912,17,screen,dev,photos/gsm-0912_screen.jpg,,,,,
-gsm-1002_screen,gsm-1002,18,screen,dev,photos/gsm-1002_screen.jpg,,,,,
-gsm-1280_screen,gsm-1280,19,screen,dev,photos/gsm-1280_screen.jpg,,,,,
-gsm-1203_screen,gsm-1203,20,screen,dev,photos/gsm-1203_screen.jpg,,,,,
-math-pre-0496_screen,math-pre-0496,21,screen,dev,photos/math-pre-0496_screen.jpg,,,,,
-math-alg-0480_screen,math-alg-0480,22,screen,dev,photos/math-alg-0480_screen.jpg,,,,,
-math-alg-1185_screen,math-alg-1185,23,screen,dev,photos/math-alg-1185_screen.jpg,,,,,
-math-ialg-0647_screen,math-ialg-0647,24,screen,dev,photos/math-ialg-0647_screen.jpg,,,,,
-math-pre-0816_screen,math-pre-0816,25,screen,dev,photos/math-pre-0816_screen.jpg,,,,,
-math-alg-1000_screen,math-alg-1000,26,screen,dev,photos/math-alg-1000_screen.jpg,,,,,
-math-ialg-0363_screen,math-ialg-0363,27,screen,dev,photos/math-ialg-0363_screen.jpg,,,,,
-math-pre-0555_screen,math-pre-0555,28,screen,dev,photos/math-pre-0555_screen.jpg,,,,,
-math-alg-0366_screen,math-alg-0366,29,screen,dev,photos/math-alg-0366_screen.jpg,,,,,
-math-ialg-0060_screen,math-ialg-0060,30,screen,dev,photos/math-ialg-0060_screen.jpg,,,,,
+math-pre-0496_handwritten,math-pre-0496,21,handwritten,dev,photos/handwritten/math-pre-0496_handwritten.jpg,,,,,
+math-alg-0480_handwritten,math-alg-0480,22,handwritten,dev,photos/handwritten/math-alg-0480_handwritten.jpg,,,,,
+math-alg-1185_handwritten,math-alg-1185,23,handwritten,dev,photos/handwritten/math-alg-1185_handwritten.jpg,,,,,
+math-ialg-0647_handwritten,math-ialg-0647,24,handwritten,dev,photos/handwritten/math-ialg-0647_handwritten.jpg,,,,,
+math-pre-0816_handwritten,math-pre-0816,25,handwritten,dev,photos/handwritten/math-pre-0816_handwritten.jpg,,,,,
+math-alg-1000_handwritten,math-alg-1000,26,handwritten,dev,photos/handwritten/math-alg-1000_handwritten.jpg,,,,,
+math-ialg-0363_handwritten,math-ialg-0363,27,handwritten,dev,photos/handwritten/math-ialg-0363_handwritten.jpg,,,,,
+math-pre-0555_handwritten,math-pre-0555,28,handwritten,dev,photos/handwritten/math-pre-0555_handwritten.jpg,,,,,
+math-alg-0366_handwritten,math-alg-0366,29,handwritten,dev,photos/handwritten/math-alg-0366_handwritten.jpg,,,,,
+math-ialg-0060_handwritten,math-ialg-0060,30,handwritten,dev,photos/handwritten/math-ialg-0060_handwritten.jpg,,,,,
+gsm-0563_screen,gsm-0563,1,screen,dev,photos/screen/gsm-0563_screen.jpg,,,,,
+gsm-0988_screen,gsm-0988,2,screen,dev,photos/screen/gsm-0988_screen.jpg,,,,,
+gsm-1083_screen,gsm-1083,3,screen,dev,photos/screen/gsm-1083_screen.jpg,,,,,
+gsm-0574_screen,gsm-0574,4,screen,dev,photos/screen/gsm-0574_screen.jpg,,,,,
+gsm-0541_screen,gsm-0541,5,screen,dev,photos/screen/gsm-0541_screen.jpg,,,,,
+gsm-0669_screen,gsm-0669,6,screen,dev,photos/screen/gsm-0669_screen.jpg,,,,,
+gsm-1279_screen,gsm-1279,7,screen,dev,photos/screen/gsm-1279_screen.jpg,,,,,
+gsm-0714_screen,gsm-0714,8,screen,dev,photos/screen/gsm-0714_screen.jpg,,,,,
+gsm-0512_screen,gsm-0512,9,screen,dev,photos/screen/gsm-0512_screen.jpg,,,,,
+gsm-0426_screen,gsm-0426,10,screen,dev,photos/screen/gsm-0426_screen.jpg,,,,,
+gsm-0093_screen,gsm-0093,11,screen,dev,photos/screen/gsm-0093_screen.jpg,,,,,
+gsm-1213_screen,gsm-1213,12,screen,dev,photos/screen/gsm-1213_screen.jpg,,,,,
+gsm-0413_screen,gsm-0413,13,screen,dev,photos/screen/gsm-0413_screen.jpg,,,,,
+gsm-0080_screen,gsm-0080,14,screen,dev,photos/screen/gsm-0080_screen.jpg,,,,,
+gsm-0631_screen,gsm-0631,15,screen,dev,photos/screen/gsm-0631_screen.jpg,,,,,
+gsm-1159_screen,gsm-1159,16,screen,dev,photos/screen/gsm-1159_screen.jpg,,,,,
+gsm-0912_screen,gsm-0912,17,screen,dev,photos/screen/gsm-0912_screen.jpg,,,,,
+gsm-1002_screen,gsm-1002,18,screen,dev,photos/screen/gsm-1002_screen.jpg,,,,,
+gsm-1280_screen,gsm-1280,19,screen,dev,photos/screen/gsm-1280_screen.jpg,,,,,
+gsm-1203_screen,gsm-1203,20,screen,dev,photos/screen/gsm-1203_screen.jpg,,,,,
+math-pre-0496_screen,math-pre-0496,21,screen,dev,photos/screen/math-pre-0496_screen.jpg,,,,,
+math-alg-0480_screen,math-alg-0480,22,screen,dev,photos/screen/math-alg-0480_screen.jpg,,,,,
+math-alg-1185_screen,math-alg-1185,23,screen,dev,photos/screen/math-alg-1185_screen.jpg,,,,,
+math-ialg-0647_screen,math-ialg-0647,24,screen,dev,photos/screen/math-ialg-0647_screen.jpg,,,,,
+math-pre-0816_screen,math-pre-0816,25,screen,dev,photos/screen/math-pre-0816_screen.jpg,,,,,
+math-alg-1000_screen,math-alg-1000,26,screen,dev,photos/screen/math-alg-1000_screen.jpg,,,,,
+math-ialg-0363_screen,math-ialg-0363,27,screen,dev,photos/screen/math-ialg-0363_screen.jpg,,,,,
+math-pre-0555_screen,math-pre-0555,28,screen,dev,photos/screen/math-pre-0555_screen.jpg,,,,,
+math-alg-0366_screen,math-alg-0366,29,screen,dev,photos/screen/math-alg-0366_screen.jpg,,,,,
+math-ialg-0060_screen,math-ialg-0060,30,screen,dev,photos/screen/math-ialg-0060_screen.jpg,,,,,
 gsm-0563_synthetic,gsm-0563,1,synthetic,dev,synthetic/gsm-0563_synthetic.jpg,render,render,render,,
 gsm-0988_synthetic,gsm-0988,2,synthetic,dev,synthetic/gsm-0988_synthetic.jpg,render,render,render,,
 gsm-1083_synthetic,gsm-1083,3,synthetic,dev,synthetic/gsm-1083_synthetic.jpg,render,render,render,,
@@ -119,3 +119,63 @@ math-ialg-0363_synthetic,math-ialg-0363,27,synthetic,dev,synthetic/math-ialg-036
 math-pre-0555_synthetic,math-pre-0555,28,synthetic,dev,synthetic/math-pre-0555_synthetic.jpg,render,render,render,,
 math-alg-0366_synthetic,math-alg-0366,29,synthetic,dev,synthetic/math-alg-0366_synthetic.jpg,render,render,render,,
 math-ialg-0060_synthetic,math-ialg-0060,30,synthetic,dev,synthetic/math-ialg-0060_synthetic.jpg,render,render,render,,
+gsm-0563_rendered,gsm-0563,1,rendered,dev,photos/rendered/gsm-0563.png,render,render,render,,
+gsm-0988_rendered,gsm-0988,2,rendered,dev,photos/rendered/gsm-0988.png,render,render,render,,
+gsm-1083_rendered,gsm-1083,3,rendered,dev,photos/rendered/gsm-1083.png,render,render,render,,
+gsm-0574_rendered,gsm-0574,4,rendered,dev,photos/rendered/gsm-0574.png,render,render,render,,
+gsm-0541_rendered,gsm-0541,5,rendered,dev,photos/rendered/gsm-0541.png,render,render,render,,
+gsm-0669_rendered,gsm-0669,6,rendered,dev,photos/rendered/gsm-0669.png,render,render,render,,
+gsm-1279_rendered,gsm-1279,7,rendered,dev,photos/rendered/gsm-1279.png,render,render,render,,
+gsm-0714_rendered,gsm-0714,8,rendered,dev,photos/rendered/gsm-0714.png,render,render,render,,
+gsm-0512_rendered,gsm-0512,9,rendered,dev,photos/rendered/gsm-0512.png,render,render,render,,
+gsm-0426_rendered,gsm-0426,10,rendered,dev,photos/rendered/gsm-0426.png,render,render,render,,
+gsm-0093_rendered,gsm-0093,11,rendered,dev,photos/rendered/gsm-0093.png,render,render,render,,
+gsm-1213_rendered,gsm-1213,12,rendered,dev,photos/rendered/gsm-1213.png,render,render,render,,
+gsm-0413_rendered,gsm-0413,13,rendered,dev,photos/rendered/gsm-0413.png,render,render,render,,
+gsm-0080_rendered,gsm-0080,14,rendered,dev,photos/rendered/gsm-0080.png,render,render,render,,
+gsm-0631_rendered,gsm-0631,15,rendered,dev,photos/rendered/gsm-0631.png,render,render,render,,
+gsm-1159_rendered,gsm-1159,16,rendered,dev,photos/rendered/gsm-1159.png,render,render,render,,
+gsm-0912_rendered,gsm-0912,17,rendered,dev,photos/rendered/gsm-0912.png,render,render,render,,
+gsm-1002_rendered,gsm-1002,18,rendered,dev,photos/rendered/gsm-1002.png,render,render,render,,
+gsm-1280_rendered,gsm-1280,19,rendered,dev,photos/rendered/gsm-1280.png,render,render,render,,
+gsm-1203_rendered,gsm-1203,20,rendered,dev,photos/rendered/gsm-1203.png,render,render,render,,
+math-pre-0496_rendered,math-pre-0496,21,rendered,dev,photos/rendered/math-pre-0496.png,render,render,render,,
+math-alg-0480_rendered,math-alg-0480,22,rendered,dev,photos/rendered/math-alg-0480.png,render,render,render,,
+math-alg-1185_rendered,math-alg-1185,23,rendered,dev,photos/rendered/math-alg-1185.png,render,render,render,,
+math-ialg-0647_rendered,math-ialg-0647,24,rendered,dev,photos/rendered/math-ialg-0647.png,render,render,render,,
+math-pre-0816_rendered,math-pre-0816,25,rendered,dev,photos/rendered/math-pre-0816.png,render,render,render,,
+math-alg-1000_rendered,math-alg-1000,26,rendered,dev,photos/rendered/math-alg-1000.png,render,render,render,,
+math-ialg-0363_rendered,math-ialg-0363,27,rendered,dev,photos/rendered/math-ialg-0363.png,render,render,render,,
+math-pre-0555_rendered,math-pre-0555,28,rendered,dev,photos/rendered/math-pre-0555.png,render,render,render,,
+math-alg-0366_rendered,math-alg-0366,29,rendered,dev,photos/rendered/math-alg-0366.png,render,render,render,,
+math-ialg-0060_rendered,math-ialg-0060,30,rendered,dev,photos/rendered/math-ialg-0060.png,render,render,render,,
+gsm-0563_rendered_blur,gsm-0563,1,rendered_blur,dev,photos/rendered_blur/gsm-0563.png,render,render,render,,
+gsm-0988_rendered_blur,gsm-0988,2,rendered_blur,dev,photos/rendered_blur/gsm-0988.png,render,render,render,,
+gsm-1083_rendered_blur,gsm-1083,3,rendered_blur,dev,photos/rendered_blur/gsm-1083.png,render,render,render,,
+gsm-0574_rendered_blur,gsm-0574,4,rendered_blur,dev,photos/rendered_blur/gsm-0574.png,render,render,render,,
+gsm-0541_rendered_blur,gsm-0541,5,rendered_blur,dev,photos/rendered_blur/gsm-0541.png,render,render,render,,
+gsm-0669_rendered_blur,gsm-0669,6,rendered_blur,dev,photos/rendered_blur/gsm-0669.png,render,render,render,,
+gsm-1279_rendered_blur,gsm-1279,7,rendered_blur,dev,photos/rendered_blur/gsm-1279.png,render,render,render,,
+gsm-0714_rendered_blur,gsm-0714,8,rendered_blur,dev,photos/rendered_blur/gsm-0714.png,render,render,render,,
+gsm-0512_rendered_blur,gsm-0512,9,rendered_blur,dev,photos/rendered_blur/gsm-0512.png,render,render,render,,
+gsm-0426_rendered_blur,gsm-0426,10,rendered_blur,dev,photos/rendered_blur/gsm-0426.png,render,render,render,,
+gsm-0093_rendered_blur,gsm-0093,11,rendered_blur,dev,photos/rendered_blur/gsm-0093.png,render,render,render,,
+gsm-1213_rendered_blur,gsm-1213,12,rendered_blur,dev,photos/rendered_blur/gsm-1213.png,render,render,render,,
+gsm-0413_rendered_blur,gsm-0413,13,rendered_blur,dev,photos/rendered_blur/gsm-0413.png,render,render,render,,
+gsm-0080_rendered_blur,gsm-0080,14,rendered_blur,dev,photos/rendered_blur/gsm-0080.png,render,render,render,,
+gsm-0631_rendered_blur,gsm-0631,15,rendered_blur,dev,photos/rendered_blur/gsm-0631.png,render,render,render,,
+gsm-1159_rendered_blur,gsm-1159,16,rendered_blur,dev,photos/rendered_blur/gsm-1159.png,render,render,render,,
+gsm-0912_rendered_blur,gsm-0912,17,rendered_blur,dev,photos/rendered_blur/gsm-0912.png,render,render,render,,
+gsm-1002_rendered_blur,gsm-1002,18,rendered_blur,dev,photos/rendered_blur/gsm-1002.png,render,render,render,,
+gsm-1280_rendered_blur,gsm-1280,19,rendered_blur,dev,photos/rendered_blur/gsm-1280.png,render,render,render,,
+gsm-1203_rendered_blur,gsm-1203,20,rendered_blur,dev,photos/rendered_blur/gsm-1203.png,render,render,render,,
+math-pre-0496_rendered_blur,math-pre-0496,21,rendered_blur,dev,photos/rendered_blur/math-pre-0496.png,render,render,render,,
+math-alg-0480_rendered_blur,math-alg-0480,22,rendered_blur,dev,photos/rendered_blur/math-alg-0480.png,render,render,render,,
+math-alg-1185_rendered_blur,math-alg-1185,23,rendered_blur,dev,photos/rendered_blur/math-alg-1185.png,render,render,render,,
+math-ialg-0647_rendered_blur,math-ialg-0647,24,rendered_blur,dev,photos/rendered_blur/math-ialg-0647.png,render,render,render,,
+math-pre-0816_rendered_blur,math-pre-0816,25,rendered_blur,dev,photos/rendered_blur/math-pre-0816.png,render,render,render,,
+math-alg-1000_rendered_blur,math-alg-1000,26,rendered_blur,dev,photos/rendered_blur/math-alg-1000.png,render,render,render,,
+math-ialg-0363_rendered_blur,math-ialg-0363,27,rendered_blur,dev,photos/rendered_blur/math-ialg-0363.png,render,render,render,,
+math-pre-0555_rendered_blur,math-pre-0555,28,rendered_blur,dev,photos/rendered_blur/math-pre-0555.png,render,render,render,,
+math-alg-0366_rendered_blur,math-alg-0366,29,rendered_blur,dev,photos/rendered_blur/math-alg-0366.png,render,render,render,,
+math-ialg-0060_rendered_blur,math-ialg-0060,30,rendered_blur,dev,photos/rendered_blur/math-ialg-0060.png,render,render,render,,

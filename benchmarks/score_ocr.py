@@ -7,7 +7,8 @@ Inputs
            problem_id, reference
 --preds  CSV or JSONL, one row per OCR run on one image:
            image_id, problem_id, model, condition, hypothesis
-         condition is printed | handwritten | screen | synthetic.
+         condition is printed | handwritten | screen | synthetic
+         | rendered | rendered_blur (typeset, sharp or blurred).
          Optional columns used when present:
            split      dev | test   (test rows are skipped unless --include-test)
            energy_j   joules for this image (idle power already subtracted)
@@ -21,7 +22,7 @@ Outputs (in --out-dir, default benchmarks/results/)
   scores_<timestamp>_summary.csv  one row per model x condition
   scores_<timestamp>_summary.md   the same, readable
 
-Synthetic images are never pooled with real photos. Each summary has a
+Synthetic and typeset images are never pooled with real photos. Each summary has a
 "real (all)" row per model that pools printed, handwritten and screen only.
 
 Run:
@@ -44,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scoring import CATEGORIES, score  # noqa: E402
 
 REAL_CONDITIONS = ("printed", "handwritten", "screen")
-CONDITIONS = REAL_CONDITIONS + ("synthetic",)
+CONDITIONS = REAL_CONDITIONS + ("synthetic", "rendered", "rendered_blur")
 REAL_ALL = "real (all)"
 REQUIRED_PRED_COLS = ("image_id", "problem_id", "model", "condition", "hypothesis")
 
@@ -214,7 +215,7 @@ def write_md(path: Path, summaries: list[dict], scored: list[dict], args) -> Non
         "",
         "CER and WER are corpus-level (total edits / total reference length). "
         "Critical-free is the share of transcripts with no critical errors. "
-        "Synthetic images are reported on their own and never pooled into \"real (all)\".",
+        "Synthetic and typeset images are reported on their own and never pooled into \"real (all)\".",
         "",
         "| " + " | ".join(cols) + " |",
         "|" + "|".join("---" for _ in cols) + "|",

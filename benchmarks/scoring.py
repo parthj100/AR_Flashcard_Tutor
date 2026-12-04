@@ -24,7 +24,12 @@ math problem where a misread can change the answer:
                     that directly follow a number. Full unit words such as
                     "minutes" are not tokens, so misspelling them is not critical.
 
-The two token sequences are aligned with edit distance. Every substitution,
+Before that, a 0 or 1 inside a word is undone when it is only a misread letter:
+"t0" counts as "to", and "a1l" as "all", but only if the correct text has that
+word. So it is a spelling slip, while "1andq" for "1 and q" keeps its 1.
+
+The two token sequences are aligned in order with edit distance, so text that
+comes out scrambled is caught. Every substitution,
 deletion or insertion in that alignment is one critical error. Everything
 else (spelling, punctuation, letter case, spacing) affects CER/WER but is
 never critical, matching the rubric: "Punctuation and spelling that do not
@@ -223,6 +228,29 @@ def quantity_tokens(text: str) -> list[Token]:
     return tokens
 
 
+# --- Letter slips -----------------------------------------------------------------
+
+_RUN = re.compile(r"[A-Za-z0-9]+")
+
+
+def undo_letter_slips(reference: str, hypothesis: str) -> str:
+    """Turn 0 and 1 back into letters in words of the hypothesis ("t0" -> "to"),
+    only where that gives a word that is in the reference."""
+    words = {w.lower() for w in re.findall(r"[A-Za-z]{2,}", reference)}
+
+    def fix(m):
+        run = m.group(0)
+        if not re.search(r"[A-Za-z]", run) or not re.search(r"[01]", run) or re.search(r"[2-9]", run):
+            return run
+        for one in "li":
+            word = run.replace("0", "o").replace("1", one)
+            if word.lower() in words:
+                return word
+        return run
+
+    return _RUN.sub(fix, hypothesis or "")
+
+
 # --- Critical errors ----------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -253,7 +281,8 @@ def _sub_category(r: Token, h: Token) -> str:
 
 def critical_errors(reference: str, hypothesis: str) -> list[CriticalError]:
     """Align quantity tokens and return every change, in reference order."""
-    ref, hyp = quantity_tokens(reference), quantity_tokens(hypothesis)
+    ref = quantity_tokens(reference)
+    hyp = quantity_tokens(undo_letter_slips(reference, hypothesis))
     n, m = len(ref), len(hyp)
 
     # Substituting across kinds (a number for a "$") costs more than a

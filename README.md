@@ -12,11 +12,11 @@ point, sign, fraction, power or unit.
 ## What's new in this branch
 
 - **Both tools in one service.** The app can switch between EasyOCR and Pix2Text.
-- **Typeset benchmark.** 30 problems, each as a sharp and a blurred image (60 images).
-- **Photo pilot.** 73 real photos: 30 printed, 30 on a screen, 13 handwritten.
+- **Combined benchmark.** The same 30 problems as typeset images (30 sharp, 30 blurred) and as 73 real
+  photos (30 printed, 30 on a screen, 13 handwritten).
 - **Automatic scoring.** Counts critical errors by type.
 - **Reading order.** Puts EasyOCR's words back in the right order.
-- **Energy script.** Measures energy per image. Not run yet.
+- **Energy.** Energy per image for both tools. See [benchmarks/ocr_eval/](benchmarks/ocr_eval/).
 - **Hand-label sheets.** For checking the scoring by hand. Not filled in yet.
 - **Licenses and related work.** See [LICENSES.md](LICENSES.md) and [RELATED_WORK.md](RELATED_WORK.md).
 
@@ -26,14 +26,15 @@ Share of images read with no critical errors:
 
 | Images | EasyOCR | Pix2Text |
 |---|---|---|
-| Typeset, sharp (30) | 43% | 83% |
-| Typeset, blurred (30) | 20% | 70% |
-| Real photos (73) | 47% | 56% |
+| Typeset, sharp (30) | 60% | 87% |
+| Typeset, blurred (30) | 37% | 87% |
+| Photo of screen (30) | 63% | 73% |
+| Photo of print (30) | 50% | 63% |
+| Photo of handwriting (13) | 0% | 0% |
 
-Neither tool read any of the 13 handwritten photos without a critical error.
-
-The typeset and real-photo rows use different problems and scoring scripts, so don't compare them with
-each other. The real-photo EasyOCR number uses the reading-order fix (45% without it).
+EasyOCR's results use the reading-order fix. The printed photos have text showing through from the next
+sheet and will be retaken. The 13 handwritten photos are mostly math-symbol problems, so compare them with
+the 13-problem table in [summary.md](data/pilot/results/combined/summary.md).
 
 ## Run the app
 
@@ -57,8 +58,8 @@ Help: [prototype/SETUP.md](prototype/SETUP.md)
 
 ## Run the benchmarks
 
-- **Typeset images:** [benchmarks/ocr_eval/README.md](benchmarks/ocr_eval/README.md)
-- **Real photos:** [benchmarks/README.md](benchmarks/README.md)
+- **Accuracy:** [benchmarks/README.md](benchmarks/README.md)
+- **Energy:** [benchmarks/ocr_eval/README.md](benchmarks/ocr_eval/README.md)
 
 ## Run the tests
 
@@ -75,19 +76,11 @@ Help: [prototype/SETUP.md](prototype/SETUP.md)
 | [prototype/](prototype/) | The web app |
 | [OCR/](OCR/) | The OCR service |
 | [benchmarks/](benchmarks/) | Scripts that run and score the OCR tools |
-| [dataset/](dataset/) | Problems and images for the typeset benchmark |
-| [data/pilot/](data/pilot/) | Problems, photos and results for the photo pilot |
+| [data/pilot/](data/pilot/) | Problems, images, photos and results |
 | [Research Updates/](Research%20Updates/) | Progress reports |
 | [archive/](archive/) | Spring 2026 work (YOLO, CLIP) |
 
 [ALGORITHMS.md](ALGORITHMS.md) and [CARDS.md](CARDS.md) are also from Spring 2026.
-
-## Team
-
-| Name | Role |
-|---|---|
-| **Alexis Juarez Gomez** | *(fill in Fall 2026 role)* |
-| **Parthkumar Joshi** | *(fill in Fall 2026 role)* |
 
 ## References
 

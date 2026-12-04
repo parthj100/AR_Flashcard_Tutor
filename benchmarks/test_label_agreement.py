@@ -87,6 +87,16 @@ class TestMakeAndScore(unittest.TestCase):
             self.make()
         self.make("--force")
 
+    def test_rekey_refreshes_answers_and_leaves_sheets_alone(self):
+        self.make()
+        sheets, key = self.rows("labels_A.csv"), self.rows("key.csv")
+        path = self.out / "key.csv"
+        flipped = path.read_text("utf-8").replace(",y,", ",n,", 1)
+        path.write_text(flipped, "utf-8")
+        self.assertIn("1 of 4 answers changed", self.run_cli("rekey", "--dir", str(self.out)))
+        self.assertEqual(self.rows("key.csv"), key)
+        self.assertEqual(self.rows("labels_A.csv"), sheets)
+
     def test_score(self):
         self.make()
         key = {r["item"]: r for r in self.rows("key.csv")}

@@ -150,6 +150,33 @@ class TestNotCritical(unittest.TestCase):
         self.assertEqual(quantity_tokens("apples and/or pears"), [])
 
 
+class TestLetterSlips(unittest.TestCase):
+    def free(self, ref, hyp):
+        return score(ref, hyp).critical_free
+
+    def test_zero_or_one_inside_a_word_is_spelling(self):
+        self.assertTrue(self.free("She needs to make 20 masks of it all.", "She needs t0 make 20 masks 0f it a1l."))
+
+    def test_it_still_counts_as_wrong_characters(self):
+        self.assertGreater(score("go to it", "go t0 it").cer, 0)
+
+    def test_real_numbers_are_kept(self):
+        self.assertTrue(self.free("p > 1 and q > 2", "p > 1andq > 2"))     # the 1 was read correctly
+        self.assertFalse(self.free("p > and q > 2", "p > 1andq > 2"))      # an extra 1 is an error
+        self.assertFalse(self.free("Find x when y = 2", "Find x0 when y = 2"))
+        self.assertFalse(self.free("It took 1 hour", "It took hour"))
+        self.assertTrue(self.free("It took 1 hour", "It took 1hour"))
+
+    def test_only_words_in_the_correct_text(self):
+        self.assertFalse(self.free("She runs fast", "She runs t0 fast"))
+
+    def test_other_digits_still_count(self):
+        self.assertFalse(self.free("so she ran", "so 5he ran"))
+
+    def test_scrambled_text_is_caught(self):
+        self.assertFalse(self.free("p > 1 and 1/q = 1 + 2", "1 + 2 = 1/q and p > 1"))
+
+
 class TestScoreOcrCli(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

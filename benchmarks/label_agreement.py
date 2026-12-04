@@ -19,6 +19,11 @@ separate key file so they cannot influence the labelers):
 
 Step 2: each person fills in their own sheet without looking at the other.
 
+If the scoring rules change before anyone looks at the answers, refresh the key
+(the sheets are not touched):
+
+  python benchmarks/label_agreement.py rekey --dir data/pilot/labels
+
 Step 3: score the agreement:
 
   python benchmarks/label_agreement.py score --dir data/pilot/labels
@@ -139,6 +144,27 @@ def cmd_make(args) -> int:
     return 0
 
 
+def cmd_rekey(args) -> int:
+    """Redo the scorer's answers for the items already in the sheets."""
+    path = args.dir / "key.csv"
+    key = load_rows(path)
+    sheet = {str(r["item"]): r for r in load_rows(args.dir / "labels_A.csv")}
+    changed = []
+    for row in key:
+        item = sheet[str(row["item"])]
+        cats = {e.category for e in critical_errors(item["reference"], item["ocr_output"])}
+        new = {"critical_error": YES if cats else NO, **{c: (YES if c in cats else NO) for c in CATEGORIES}}
+        if any(row[k] != v for k, v in new.items()):
+            changed.append(row["item"])
+        row.update(new)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(key[0]))
+        w.writeheader()
+        w.writerows(key)
+    print(f"Refreshed {path}: {len(changed)} of {len(key)} answers changed.")
+    return 0
+
+
 def _answers(path: Path) -> dict[str, dict[str, str]]:
     out = {}
     for r in load_rows(path):
@@ -196,6 +222,9 @@ def main(argv=None) -> int:
     mk.add_argument("--seed", type=int, default=2026)
     mk.add_argument("--force", action="store_true", help="overwrite existing sheets")
     mk.set_defaults(fn=cmd_make)
+    rk = sub.add_parser("rekey", help="refresh the scorer's key after a rule change")
+    rk.add_argument("--dir", type=Path, required=True)
+    rk.set_defaults(fn=cmd_rekey)
     sc = sub.add_parser("score", help="compare filled-in sheets with the scorer")
     sc.add_argument("--dir", type=Path, required=True)
     sc.set_defaults(fn=cmd_score)

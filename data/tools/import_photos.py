@@ -12,7 +12,7 @@ Photos are ordered by when they were taken (EXIF time, then file time, then
 name), checked against the number of problems, and for each one:
   - rotated upright (phones store rotation in metadata, which the OCR services ignore)
   - stripped of all metadata, including GPS location
-  - saved as photos/<problem_id>_<condition>.jpg
+  - saved as photos/<condition>/<problem_id>_<condition>.jpg
   - written into manifest.csv with the setup you give
 
 It also writes photos/contact_<condition>.jpg: thumbnails labeled with shot
@@ -155,13 +155,13 @@ def main(argv=None) -> int:
         return 0
 
     photos = args.kit / "photos"
-    photos.mkdir(exist_ok=True)
+    (photos / args.condition).mkdir(parents=True, exist_ok=True)
     written: list[tuple[int, str, Path]] = []
     tmp = Path(tempfile.mkdtemp(prefix="lens-import-"))
     try:
         for shot, f in zip(shots, files):
             pid = problems[shot - 1]["id"]
-            out = photos / f"{pid}_{args.condition}.jpg"
+            out = photos / args.condition / f"{pid}_{args.condition}.jpg"
             img = load_upright(f, tmp)
             if shot in rotate_shots:  # straightening step, recorded in the manifest notes
                 img = img.rotate(args.rotate, expand=True)

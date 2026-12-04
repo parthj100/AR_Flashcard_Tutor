@@ -17,7 +17,9 @@
 | `screen.html` | One problem at a time on a monitor for the screen condition (open in a browser; ← → or space) |
 | `synthetic/` | 30 degraded renders and the settings used for each (`params.csv`) |
 | `manifest.csv` | One row per photo. Synthetic rows are done; photo rows are filled in by the import script |
-| `photos/` | Your imported photos (created by the import script) |
+| `photos/printed/`, `screen/`, `handwritten/` | Your imported photos (created by the import script) |
+| `photos/rendered/`, `rendered_blur/` | The same problems typeset as clean images, sharp and blurred (`data/tools/render_typeset.py`) |
+| `results/combined/` | Both tools on every image type, scored |
 
 Rebuild everything with `data/tools/select_pilot.py` then `data/tools/build_kit.py`. The selection is
 fixed (seed 2026), so you get the same 30 problems.
@@ -34,6 +36,8 @@ fixed (seed 2026), so you get the same 30 problems.
 - Delete any retakes so there are exactly 30 photos per condition (or import with `--shots` for a part).
 
 **Printed:** print `sheets.pdf` (skip the cover page) and photograph each page above the dashed line.
+**One sheet at a time on a dark surface.** The first set was taken on a stack, and text from the next sheet
+shows through and gets read. Keep the phone's shadow off the text too. These 30 need to be retaken.
 
 **Handwritten:** copy each problem onto its own blank sheet exactly as printed: same words, numbers and
 symbols, any line breaks. Write the shot number and ID **on the back**. Split the sheets between you
@@ -54,7 +58,7 @@ AirDrop each condition's photos into its own folder, then (from the repo root):
 
 Add `--writer "Parth" --shots 1-15` for one person's handwritten sheets, and `--dry-run` to check the
 matching first. Each import rotates photos upright, **removes location and all other metadata**, saves
-them to `photos/`, fills in the manifest, and makes `photos/contact_<condition>.jpg` so you can check the
+them to `photos/<condition>/`, fills in the manifest, and makes `photos/contact_<condition>.jpg` so you can check the
 order at a glance.
 
 ## Running and scoring
