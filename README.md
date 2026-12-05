@@ -77,6 +77,7 @@ Help: [prototype/SETUP.md](prototype/SETUP.md)
 | [OCR/](OCR/) | The OCR service |
 | [benchmarks/](benchmarks/) | Scripts that run and score the OCR tools |
 | [data/pilot/](data/pilot/) | Problems, images, photos and results |
+| [data/mathwriting/](data/mathwriting/) | MathWriting handwriting test (CC BY-NC-SA 4.0) |
 | [Research Updates/](Research%20Updates/) | Progress reports |
 | [archive/](archive/) | Spring 2026 work (YOLO, CLIP) |
 

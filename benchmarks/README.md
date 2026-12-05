@@ -79,10 +79,29 @@ changes. From the repo root:
 .venv/bin/python data/tools/render_typeset.py
 .venv/bin/python benchmarks/read_images.py          # about 15 minutes
 .venv/bin/python benchmarks/compare_conditions.py
+.venv/bin/python benchmarks/uncertainty.py          # 95% intervals and paired tests, a few seconds
 ```
 
 For energy, see [`ocr_eval/README.md`](ocr_eval/README.md). The results are in
 [`data/pilot/results/combined/summary.md`](../data/pilot/results/combined/summary.md).
+
+## Uncertainty
+
+[`uncertainty.py`](uncertainty.py) adds a 95% interval to every number in the combined benchmark and a
+paired test to every comparison, and writes
+[`summary_ci.md`](../data/pilot/results/combined/summary_ci.md) and `figures/critical_free_ci.png`.
+
+| Result | Method |
+|---|---|
+| Critical-free rate (k of n) | Wilson score interval |
+| Difference between two models, or typeset vs photo, on the same problems | Newcombe (1998) method 10 interval; exact McNemar test |
+| Character error rate, error counts by type | Bootstrap over problems (10,000 resamples, seed 2026) |
+| Energy per correct reading (`--energy energy_pilot.json`) | Bootstrap over problems, with a random measurement round each time |
+
+The bootstrap resamples **problems**, not images: the same problem appears as up to five images, and
+those readings are not independent. p-values are not corrected for multiple comparisons. With 30
+problems the intervals are wide (about ±17 points at 50%), so overlapping bars do not mean "no
+difference": use the paired tests, which compare the two sides on the same problems.
 
 Critical errors are counted by [`scoring.py`](scoring.py), which now has both scoring rules:
 
@@ -96,3 +115,22 @@ Read the numbers with care:
 - Only 13 problems have a handwritten photo, and 10 of those are math-symbol problems. Compare
   handwriting with the 13-problem table only.
 - The printed sheets use the same fonts as the typeset images, but not the same line breaks.
+
+# MathWriting handwriting test
+
+Our own handwritten photos come from one or two writers. [MathWriting](https://arxiv.org/abs/2404.10690)
+adds 300 handwritten expressions by many people, from its test split, as a separate test. They are single
+expressions, not full problems, and are drawn from pen strokes, so they are clean digital ink rather than
+photos of paper. Report them in their own table, not mixed with the photos. How the sample is drawn and what
+is left out is at the top of [`build_mathwriting.py`](../data/tools/build_mathwriting.py).
+
+```bash
+.venv/bin/python data/tools/build_mathwriting.py --n 300     # after the download step in that file
+.venv/bin/python benchmarks/read_images.py --manifest data/mathwriting/manifest.csv \
+    --out data/mathwriting/results/combined/readings.jsonl
+.venv/bin/python benchmarks/compare_conditions.py --kit data/mathwriting
+.venv/bin/python benchmarks/uncertainty.py --scored data/mathwriting/results/combined/scored.csv
+```
+
+The results are in [`data/mathwriting/results/combined/summary.md`](../data/mathwriting/results/combined/summary.md),
+with 95% intervals and paired tests in [`summary_ci.md`](../data/mathwriting/results/combined/summary_ci.md).

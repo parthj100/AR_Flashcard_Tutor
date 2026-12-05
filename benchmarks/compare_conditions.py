@@ -17,6 +17,9 @@ Writes, in the same folder:
 Run:
   .venv/bin/python benchmarks/read_images.py
   .venv/bin/python benchmarks/compare_conditions.py
+
+The MathWriting handwriting test is scored the same way, from its own kit:
+  .venv/bin/python benchmarks/compare_conditions.py --kit data/mathwriting
 """
 
 from __future__ import annotations
@@ -35,9 +38,10 @@ from latex_plain import latex_to_plain  # noqa: E402
 from line_order import reading_order  # noqa: E402
 from scoring import CATEGORIES, score  # noqa: E402
 
-CONDITIONS = ("rendered", "rendered_blur", "screen", "printed", "handwritten")
+CONDITIONS = ("rendered", "rendered_blur", "screen", "printed", "handwritten", "mathwriting")
 LABEL = {"rendered": "Typeset, sharp", "rendered_blur": "Typeset, blurred", "screen": "Photo of screen",
-         "printed": "Photo of print", "handwritten": "Photo of handwriting"}
+         "printed": "Photo of print", "handwritten": "Photo of handwriting",
+         "mathwriting": "MathWriting handwriting"}
 TOOLS = ("easyocr", "easyocr+order", "pix2text")
 
 
@@ -60,9 +64,10 @@ def variants(reading: dict) -> list[tuple[str, list[dict]]]:
 
 
 def load_sources(path: Path) -> dict[str, str]:
-    """problem_id -> "math" or "gsm8k", from problems.jsonl."""
+    """problem_id -> "math", "gsm8k" or "mathwriting", from problems.jsonl."""
     rows = [json.loads(l) for l in path.read_text("utf-8").splitlines() if l]
-    return {r["id"]: "math" if r["source"] == "MATH" else "gsm8k" for r in rows}
+    kind = {"MATH": "math", "MathWriting": "mathwriting"}
+    return {r["id"]: kind.get(r["source"], "gsm8k") for r in rows}
 
 
 def score_all(readings, sources, refs) -> list[dict]:
@@ -116,7 +121,9 @@ def summary(rows) -> str:
     complete = [c for c in conds if {r["problem_id"] for r in rows if r["condition"] == c} == all_ids]
     partial = bool(hand) and hand != all_ids
 
-    out = ["# Combined benchmark: same problems, every image type", "",
+    title = ("MathWriting handwriting test" if conds == ["mathwriting"]
+             else "Combined benchmark: same problems, every image type")
+    out = [f"# {title}", "",
            f"{len(all_ids)} problems, {len({r['image'] for r in rows})} images. Unless a table says otherwise, "
            "each cell is the share of images read with no critical errors.", "",
            f"## All {len(all_ids)} problems", ""]
@@ -128,7 +135,8 @@ def summary(rows) -> str:
                 "Compare handwriting with this table, not the one above.", ""]
         out += by_condition(rows, share, conds, ids=hand)
     for source, label in (("gsm8k", "Word problems"), ("math", "Math-symbol problems")):
-        out += [f"## {label} only", ""] + by_condition(rows, share, complete, source=source)
+        if len({r["source"] for r in rows}) > 1 and any(r["source"] == source for r in rows):
+            out += [f"## {label} only", ""] + by_condition(rows, share, complete, source=source)
 
     out += ["## Critical errors by type, all images", ""]
     out += table(["Type", *TOOLS], [[c.replace("_", " "), *(str(sum(r[f"crit_{c}"] for r in rows if r["tool"] == t))
@@ -137,8 +145,6 @@ def summary(rows) -> str:
     if partial:
         out += [f"Same {len(hand)} problems as the handwritten photos:", ""] + by_condition(rows, cer, conds, ids=hand)
 
-    out += ["## Same problem: sharp typeset image against photo", "",
-            "Counts problems by whether each version was read with no critical errors.", ""]
     body = []
     for c in ("screen", "printed", "handwritten"):
         for t in TOOLS:
@@ -148,7 +154,11 @@ def summary(rows) -> str:
             if ids:
                 n = lambda x, y: str(sum(clean[i] == x and photo[i] == y for i in ids))  # noqa: E731
                 body.append([LABEL[c], t, str(len(ids)), n(1, 1), n(1, 0), n(0, 1), n(0, 0)])
-    out += table(["Photo", "Tool", "Problems", "Both fine", "Only typeset fine", "Only photo fine", "Neither"], body)
+    if body:
+        out += ["## Same problem: sharp typeset image against photo", "",
+                "Counts problems by whether each version was read with no critical errors.", ""]
+        out += table(["Photo", "Tool", "Problems", "Both fine", "Only typeset fine", "Only photo fine", "Neither"],
+                     body)
     return "\n".join(out)
 
 
