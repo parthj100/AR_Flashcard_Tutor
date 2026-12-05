@@ -1,0 +1,17 @@
+{
+  "dataset": "MathWriting 2024, test split",
+  "seed": 2026,
+  "n": 300,
+  "test_files": 7644,
+  "usable": 6903,
+  "left_out": {
+    "nothing the scorer checks": 546,
+    "matrix or array": 195
+  },
+  "drawing": {
+    "ink_height_px": 256,
+    "max_width_px": 2048,
+    "pen_px": 5,
+    "margin_px": 32
+  }
+}

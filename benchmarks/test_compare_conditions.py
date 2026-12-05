@@ -50,6 +50,16 @@ class CompareConditions(unittest.TestCase):
         self.assertNotIn("handwriting", text.split("## Only the")[0])
         self.assertIn("| Photo of handwriting | pix2text | 1 | 0 | 1 | 0 | 0 |", text)
 
+    def test_mathwriting_kit_gets_its_own_summary(self):
+        sources, refs = {"m": "mathwriting"}, {"m": "x^2 + 1 = 0"}
+        rows = score_all([reading("m", "mathwriting", "pix2text", [line("x^2 + 1 = 0", 0, 0)]),
+                          reading("m", "mathwriting", "easyocr", [line("x2 + 1 = 0", 0, 0)])], sources, refs)
+        text = summary(rows)
+        self.assertTrue(text.startswith("# MathWriting handwriting test"))
+        self.assertIn("| MathWriting handwriting | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) |", text)
+        self.assertNotIn("Word problems", text)
+        self.assertNotIn("typeset image against photo", text)
+
     def test_manifest_images(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
