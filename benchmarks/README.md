@@ -79,10 +79,29 @@ changes. From the repo root:
 .venv/bin/python data/tools/render_typeset.py
 .venv/bin/python benchmarks/read_images.py          # about 15 minutes
 .venv/bin/python benchmarks/compare_conditions.py
+.venv/bin/python benchmarks/uncertainty.py          # 95% intervals and paired tests, a few seconds
 ```
 
 For energy, see [`ocr_eval/README.md`](ocr_eval/README.md). The results are in
 [`data/pilot/results/combined/summary.md`](../data/pilot/results/combined/summary.md).
+
+## Uncertainty
+
+[`uncertainty.py`](uncertainty.py) adds a 95% interval to every number in the combined benchmark and a
+paired test to every comparison, and writes
+[`summary_ci.md`](../data/pilot/results/combined/summary_ci.md) and `figures/critical_free_ci.png`.
+
+| Result | Method |
+|---|---|
+| Critical-free rate (k of n) | Wilson score interval |
+| Difference between two models, or typeset vs photo, on the same problems | Newcombe (1998) method 10 interval; exact McNemar test |
+| Character error rate, error counts by type | Bootstrap over problems (10,000 resamples, seed 2026) |
+| Energy per correct reading (`--energy energy_pilot.json`) | Bootstrap over problems, with a random measurement round each time |
+
+The bootstrap resamples **problems**, not images: the same problem appears as up to five images, and
+those readings are not independent. p-values are not corrected for multiple comparisons. With 30
+problems the intervals are wide (about ±17 points at 50%), so overlapping bars do not mean "no
+difference": use the paired tests, which compare the two sides on the same problems.
 
 Critical errors are counted by [`scoring.py`](scoring.py), which now has both scoring rules:
 
