@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from line_order import reading_order  # noqa: E402
+from line_order import reading_order, reorder_segments  # noqa: E402
 
 
 def box(text, x1, y1, x2, y2):
@@ -62,6 +62,47 @@ class TestReadingOrder(unittest.TestCase):
         items = [Line("b", {"x1": 60, "y1": 0, "x2": 100, "y2": 20}),
                  Line("a", {"x1": 0, "y1": 1, "x2": 50, "y2": 21})]
         self.assertEqual([i.text for i in reading_order(items)], ["a", "b"])
+
+
+
+def seg(kind, t, x1, y1, x2, y2):
+    return {"type": kind, "text": t, "bbox": {"x1": x1, "y1": y1, "x2": x2, "y2": y2}, "confidence": 0.9}
+
+
+def p2t_line(*segs):
+    return {"text": "", "confidence": 0.9, "bbox": {}, "kind": "mixed", "segments": list(segs)}
+
+
+class TestReorderSegments(unittest.TestCase):
+    def test_pieces_on_the_wrong_line_are_regrouped(self):
+        # Pilot case (math-alg-0480, screen): Pix2Text put the second line's pieces first,
+        # in the same line as the end of the first line.
+        lines = [
+            p2t_line(seg("text", "the value of", 86, 770, 400, 848),
+                     seg("math", "( p-1 ) ( q-1 ) ?", 410, 765, 760, 845),
+                     seg("math", "p > 1", 760, 640, 900, 705),
+                     seg("text", "so that", 910, 640, 1100, 705),
+                     seg("math", r"\frac{1}{p}+\frac{1}{q}=1", 1110, 582, 1600, 720),
+                     seg("text", "what is", 1610, 640, 1971, 705)),
+            p2t_line(seg("text", "Given two real numbers", 117, 632, 746, 714)),
+        ]
+        out = reorder_segments(lines)
+        self.assertEqual([ln["text"] for ln in out], [
+            r"Given two real numbers $p > 1$ so that $\frac{1}{p}+\frac{1}{q}=1$ what is",
+            "the value of $( p-1 ) ( q-1 ) ?$",
+        ])
+        self.assertEqual(out[0]["bbox"], {"x1": 117, "y1": 582, "x2": 1971, "y2": 720})
+        self.assertEqual(out[1]["kind"], "mixed")
+
+    def test_readings_without_piece_boxes_are_ordered_by_line(self):
+        lines = [{"text": "second", "bbox": {"x1": 0, "y1": 50, "x2": 90, "y2": 80},
+                  "segments": [{"type": "text", "text": "second"}]},
+                 {"text": "first", "bbox": {"x1": 0, "y1": 0, "x2": 90, "y2": 30},
+                  "segments": [{"type": "text", "text": "first"}]}]
+        self.assertEqual([ln["text"] for ln in reorder_segments(lines)], ["first", "second"])
+
+    def test_empty(self):
+        self.assertEqual(reorder_segments([]), [])
 
 
 if __name__ == "__main__":

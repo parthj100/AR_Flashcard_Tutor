@@ -34,10 +34,10 @@ until the final run. Synthetic images are always reported separately from real p
 is present, the summary includes joules per image and joules per critical-free transcript. Each image's
 row lists its critical errors (for example `number: '12' -> '512'`) so they can be checked against hand labels.
 
-**Reading order.** EasyOCR sometimes returns a word after the rest of its line. The OCR service puts
-EasyOCR's text boxes back into reading order ([`OCR/line_order.py`](../OCR/line_order.py)) and labels it
-`easyocr+order` in results; the untouched order is kept in `raw_output`. Start it with `LENS_OCR_ORDER=0` to turn
-this off.
+**Reading order.** EasyOCR sometimes puts a word in the wrong place, and Pix2Text sometimes puts a whole
+line in the wrong place. The OCR service fixes the order for both ([`OCR/line_order.py`](../OCR/line_order.py)).
+Results call these `easyocr+order` and `pix2text+order`. The original order is kept in `raw_output`. Set
+`LENS_OCR_ORDER=0` to turn this off.
 
 **Energy.** On an Apple Silicon Mac, add `--energy` to `run_ocr.py` to record joules per image. Type
 `sudo -v` in the same terminal first and close other apps:
@@ -62,6 +62,19 @@ agreement and Cohen's kappa):
 .venv/bin/python benchmarks/label_agreement.py score --dir labels
 ```
 
+**Result (Dec 7).** We each labeled the same 40 transcripts on our own
+([`data/pilot/labels/agreement.md`](../data/pilot/labels/agreement.md)). The scorer agreed with each of us on
+38 of 40 (95%, kappa 0.89). We agreed with each other on all 40. Both misses were Pix2Text readings that the
+scorer wrongly marked as errors:
+
+- item 13: a cube root written as `\root3 \of{x}` was turned into the word `root3ofx`;
+- item 39: the second line of the problem came out first.
+
+Both are fixed ([`OCR/latex_plain.py`](../OCR/latex_plain.py) and `pix2text+order`). The 95% is from before the
+fixes. The MathWriting references use the same converter, so they were rebuilt with
+`build_mathwriting.py --refs-only` (76 of 300 changed). Some labeled readings come from the old photos; that
+is fine, since the labels check the scorer, not the photos.
+
 Tests:
 
 ```bash
@@ -79,10 +92,29 @@ changes. From the repo root:
 .venv/bin/python data/tools/render_typeset.py
 .venv/bin/python benchmarks/read_images.py          # about 15 minutes
 .venv/bin/python benchmarks/compare_conditions.py
+.venv/bin/python benchmarks/uncertainty.py --energy benchmarks/results/energy_pilot.json   # 95% intervals, paired tests
 ```
 
 For energy, see [`ocr_eval/README.md`](ocr_eval/README.md). The results are in
 [`data/pilot/results/combined/summary.md`](../data/pilot/results/combined/summary.md).
+
+## Uncertainty
+
+[`uncertainty.py`](uncertainty.py) adds a 95% interval to every number in the combined benchmark and a
+paired test to every comparison, and writes
+[`summary_ci.md`](../data/pilot/results/combined/summary_ci.md) and `figures/critical_free_ci.png`.
+
+| Result | Method |
+|---|---|
+| Critical-free rate (k of n) | Wilson score interval |
+| Difference between two models, or typeset vs photo, on the same problems | Newcombe (1998) method 10 interval; exact McNemar test |
+| Character error rate, error counts by type | Bootstrap over problems (10,000 resamples, seed 2026) |
+| Energy per correct reading (`--energy energy_pilot.json`) | Bootstrap over problems, with a random measurement round each time |
+
+The bootstrap resamples **problems**, not images: the same problem appears as up to five images, and
+those readings are not independent. p-values are not corrected for multiple comparisons. With 30
+problems the intervals are wide (about ±17 points at 50%), so overlapping bars do not mean "no
+difference": use the paired tests, which compare the two sides on the same problems.
 
 Critical errors are counted by [`scoring.py`](scoring.py), which now has both scoring rules:
 
@@ -92,7 +124,27 @@ Critical errors are counted by [`scoring.py`](scoring.py), which now has both sc
 
 Read the numbers with care:
 
-- The printed photos have text showing through from the next sheet, so their numbers are too low.
-- Only 13 problems have a handwritten photo, and 10 of those are math-symbol problems. Compare
-  handwriting with the 13-problem table only.
+- The printed and handwritten photos were retaken in December ([`data/pilot/README.md`](../data/pilot/README.md#importing)).
+  The old printed photos had text showing through, and the old handwritten set had only 13 problems.
+- Energy (`energy_pilot.json`) was measured on the 90 December photos, 3 rounds, on an M5 Pro MacBook.
+  Energy depends on the machine, so compare tools, not machines.
 - The printed sheets use the same fonts as the typeset images, but not the same line breaks.
+
+# MathWriting handwriting test
+
+Our own handwritten photos come from one writer. [MathWriting](https://arxiv.org/abs/2404.10690)
+adds 300 handwritten expressions by many people, from its test split, as a separate test. They are single
+expressions, not full problems, and are drawn from pen strokes, so they are clean digital ink rather than
+photos of paper. Report them in their own table, not mixed with the photos. How the sample is drawn and what
+is left out is at the top of [`build_mathwriting.py`](../data/tools/build_mathwriting.py).
+
+```bash
+.venv/bin/python data/tools/build_mathwriting.py --n 300     # after the download step in that file
+.venv/bin/python benchmarks/read_images.py --manifest data/mathwriting/manifest.csv \
+    --out data/mathwriting/results/combined/readings.jsonl
+.venv/bin/python benchmarks/compare_conditions.py --kit data/mathwriting
+.venv/bin/python benchmarks/uncertainty.py --scored data/mathwriting/results/combined/scored.csv
+```
+
+The results are in [`data/mathwriting/results/combined/summary.md`](../data/mathwriting/results/combined/summary.md),
+with 95% intervals and paired tests in [`summary_ci.md`](../data/mathwriting/results/combined/summary_ci.md).

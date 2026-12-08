@@ -17,7 +17,8 @@
 | `screen.html` | One problem at a time on a monitor for the screen condition (open in a browser; ← → or space) |
 | `synthetic/` | 30 degraded renders and the settings used for each (`params.csv`) |
 | `manifest.csv` | One row per photo. Synthetic rows are done; photo rows are filled in by the import script |
-| `photos/printed/`, `screen/`, `handwritten/` | Your imported photos (created by the import script) |
+| `photos/printed/`, `screen/`, `handwritten/` | Your imported photos (created by the import scripts) |
+| `photos/sheet_crops.csv` | Where each December photo was cut |
 | `photos/rendered/`, `rendered_blur/` | The same problems typeset as clean images, sharp and blurred (`data/tools/render_typeset.py`) |
 | `results/combined/` | Both tools on every image type, scored |
 
@@ -37,7 +38,7 @@ fixed (seed 2026), so you get the same 30 problems.
 
 **Printed:** print `sheets.pdf` (skip the cover page) and photograph each page above the dashed line.
 **One sheet at a time on a dark surface.** The first set was taken on a stack, and text from the next sheet
-shows through and gets read. Keep the phone's shadow off the text too. These 30 need to be retaken.
+showed through, so it was retaken in December (below). Keep the phone's shadow off the text too.
 
 **Handwritten:** copy each problem onto its own blank sheet exactly as printed: same words, numbers and
 symbols, any line breaks. Write the shot number and ID **on the back**. Split the sheets between you
@@ -60,6 +61,20 @@ Add `--writer "Parth" --shots 1-15` for one person's handwritten sheets, and `--
 matching first. Each import rotates photos upright, **removes location and all other metadata**, saves
 them to `photos/<condition>/`, fills in the manifest, and makes `photos/contact_<condition>.jpg` so you can check the
 order at a glance.
+
+**December photos.** Each page has the printed problem with a handwritten copy below it (all by Parth).
+Each page was photographed once (iPhone 16 Pro, room light, overhead).
+[`split_sheet_photos.py`](../tools/split_sheet_photos.py) cuts each photo into a printed image and a
+handwritten image, and cuts off the footer so the ID is never read. Photos are matched to problems by the ID
+in the footer. The cuts are saved in `photos/sheet_crops.csv`.
+
+```bash
+.venv/bin/python data/tools/split_sheet_photos.py --from ~/Downloads/sheets --propose   # find the cuts; check photos/sheet_crops.jpg
+.venv/bin/python data/tools/split_sheet_photos.py --from ~/Downloads/sheets --device "iPhone 16 Pro" --lighting "room light" --angle overhead
+```
+
+We checked all 30 handwritten copies. No number or symbol was copied wrong. A few words were, and six pages
+have a crossed-out mark; these are in the manifest's `notes`. The original photos are not in the repo.
 
 ## Running and scoring
 

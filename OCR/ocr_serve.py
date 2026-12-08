@@ -15,11 +15,12 @@ The response gives the text three ways:
   plain_text  raw_text with Pix2Text's LaTeX turned into plain text
               (see latex_plain.py); benchmarks/run_ocr.py scores this
 
-EasyOCR's boxes are put into reading order, and the model is then labelled
-"easyocr+order" in /health. Set LENS_OCR_ORDER=0 to keep EasyOCR's own order.
-Pix2Text already groups its output into lines. The reordering happens here,
-not in engines.py, so benchmarks/ocr_eval (which calls the engines directly)
-is not affected.
+Both models' output is put into reading order (see line_order.py): EasyOCR's
+word boxes, and Pix2Text's pieces (it groups them into lines itself, and can
+get that wrong). The models are then labelled "easyocr+order" and
+"pix2text+order" in /health. Set LENS_OCR_ORDER=0 to keep each model's own
+order. The reordering happens here, not in engines.py, so
+benchmarks/ocr_eval (which calls the engines directly) is not affected.
 
 Run with:
     pip install -r OCR/requirements.txt
@@ -46,14 +47,14 @@ from pydantic import BaseModel, Field
 
 from engines import ENGINES, available_engines, get_engine
 from latex_plain import latex_to_plain
-from line_order import reading_order
+from line_order import reading_order, reorder_segments
 
 # --- Config ---------------------------------------------------------------
 
 OCR_CONF      = float(os.environ.get("LENS_OCR_CONF", "0.5"))
 PORT          = int(os.environ.get("LENS_OCR_PORT", "8766"))
 DEFAULT_MODEL = os.environ.get("LENS_OCR_MODEL", "easyocr")
-# Put EasyOCR's text boxes into reading order. Set to 0 for EasyOCR's own order.
+# Put each model's output into reading order. Set to 0 for the models' own order.
 ORDER         = os.environ.get("LENS_OCR_ORDER", "1") != "0"
 
 logging.basicConfig(level=logging.INFO,
@@ -128,7 +129,7 @@ def decode_b64_image(s: str) -> Image.Image:
 
 def reorders(name: str) -> bool:
     """Whether this service puts the model's boxes into reading order."""
-    return ORDER and name == "easyocr"
+    return ORDER and name in ("easyocr", "pix2text")
 
 
 def plain_line(line: dict) -> str:
@@ -182,7 +183,7 @@ def ocr(req: OcrRequest):
 
     raw_output = " ".join(l["text"] for l in lines)
     if reorders(engine.name):
-        lines = reading_order(lines)
+        lines = reorder_segments(lines) if engine.name == "pix2text" else reading_order(lines)
 
     return OcrResponse(
         model=engine.name,

@@ -49,6 +49,15 @@ CASES = [
     (r"f ( x )=x^{5} \sqrt{x^{2}-x+7}", "f(x) = x^5√(x^2 - x + 7)"),
     (r"\begin{matrix} a \\ b \end{matrix}", "a b"),
     (r"\begin{aligned} x &= 1 \\ y &= 2 \end{aligned}", "x = 1 y = 2"),
+    # Found by the hand-label check: plain-TeX roots and symbol commands were kept as words
+    (r"{\root3 \of{x}}+{\sqrt{x+1 2}}=0", "∛(x) + √(x + 12) = 0"),  # was "root3ofx + ..."
+    (r"\root{4}\of{x+1}", "∜(x + 1)"),
+    (r"\root \of x", "√(x)"),
+    (r"\root5 1", "√51"),          # no \of: a lone root sign, not the word "root"
+    (r"5 \otimes 0", "5⊗0"),
+    (r"\omicron^{F}", "ο^F"),
+    (r"\nabla f", "∇f"),
+    (r"\log x", "logx"),           # function names stay words
 ]
 
 

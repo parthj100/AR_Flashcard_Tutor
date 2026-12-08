@@ -12,6 +12,11 @@ reads one image first to warm up, which is not timed.
 Synthetic rows are skipped: the typeset images (rendered, rendered_blur) are
 the combined benchmark's clean images.
 
+The MathWriting handwriting test (data/mathwriting, built by
+data/tools/build_mathwriting.py) is read the same way:
+  .venv/bin/python benchmarks/read_images.py --manifest data/mathwriting/manifest.csv \
+      --out data/mathwriting/results/combined/readings.jsonl
+
 Output: one JSON line per image and tool.
 """
 
@@ -29,7 +34,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "OCR"))
 
-CONDITIONS = ("rendered", "rendered_blur", "screen", "printed", "handwritten")
+CONDITIONS = ("rendered", "rendered_blur", "screen", "printed", "handwritten", "mathwriting")
 
 
 def load_image(path: Path) -> Image.Image:

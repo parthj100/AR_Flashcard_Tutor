@@ -9,6 +9,8 @@ what they read, not on how they write it down.
   x^{n+1}              -> x^(n + 1)
   90^{\\circ}           -> 90°
   \\sqrt{x}             -> √(x)         (\\sqrt[3]{x} -> ∛(x))
+  \\root 3 \\of{x}       -> ∛(x)         (plain-TeX form of the same root)
+  \\otimes \\omicron     -> ⊗ ο          (symbols and letters, not their command names)
   10^{-3}              -> 10^-3
   3 . 7 5              -> 3.75          (spaces inside math carry no meaning)
   \\times \\div \\cdot     -> × ÷ ·
@@ -36,6 +38,13 @@ SYMBOLS = {
     "pi": "π", "theta": "θ", "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ",
     "Delta": "Δ", "lambda": "λ", "mu": "μ", "sigma": "σ", "Sigma": "Σ", "omega": "ω",
     "Omega": "Ω", "phi": "φ", "rho": "ρ", "epsilon": "ε", "varepsilon": "ε",
+    "omicron": "ο", "eta": "η", "zeta": "ζ", "xi": "ξ", "tau": "τ", "chi": "χ", "psi": "ψ",
+    "kappa": "κ", "nu": "ν", "iota": "ι", "upsilon": "υ", "varphi": "φ", "vartheta": "θ",
+    "Phi": "Φ", "Psi": "Ψ", "Theta": "Θ", "Lambda": "Λ", "Pi": "Π", "Gamma": "Γ",
+    "otimes": "⊗", "oplus": "⊕", "odot": "⊙", "ast": "*", "star": "⋆", "bullet": "•",
+    "cap": "∩", "cup": "∪", "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆",
+    "forall": "∀", "exists": "∃", "partial": "∂", "nabla": "∇", "prime": "′",
+    "sum": "Σ", "prod": "Π", "int": "∫",
     "rightarrow": "→", "to": "→", "leftarrow": "←", "Rightarrow": "⇒",
     "angle": "∠", "triangle": "△", "perp": "⊥", "parallel": "∥",
     "ldots": "...", "cdots": "...", "dots": "...",
@@ -104,6 +113,12 @@ def _wrap(x: str) -> str:
     return x if _is_atom(x) else f"({x})"
 
 
+def _root(n: str | None, a: str) -> str:
+    """A root of a with index n (None for a square root): √(x), ∛(x), ∜(x), 5√(x)."""
+    root = {None: "√", "2": "√", "3": "∛", "4": "∜"}.get(n.strip() if n else None)
+    return f"{root or _convert(n) + '√'}({_convert(a)})"
+
+
 def _convert(s: str) -> str:
     out: list[str] = []
     i = 0
@@ -125,8 +140,15 @@ def _convert(s: str) -> str:
             elif name == "sqrt":
                 n, i = _read_optional(s, i)
                 a, i = _read_group(s, i)
-                root = {None: "√", "2": "√", "3": "∛", "4": "∜"}.get(n.strip() if n else None)
-                out.append(f"{root or _convert(n) + '√'}({_convert(a)})")
+                out.append(_root(n, a))
+            elif name == "root":  # plain TeX: \root 3 \of {x}
+                k = s.find("\\of", i)
+                if k == -1 or re.match(r"[A-Za-z]", s[k + 3:k + 4]):  # no "\of": a lone root sign
+                    out.append("√")
+                    continue
+                n = s[i:k].strip().strip("{}").strip()
+                a, i = _read_group(s, k + 3)
+                out.append(_root(n or None, a))
             elif name in PASSTHROUGH:
                 a, i = _read_group(s, i)
                 inner = _convert(a)

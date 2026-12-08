@@ -76,7 +76,8 @@ def not_an_image(path: Path) -> str | None:
     return None
 
 
-def load_upright(path: Path, tmp: Path) -> Image.Image:
+def open_upright(path: Path, tmp: Path) -> Image.Image:
+    """The photo at full size, turned upright, as a fresh RGB image (no EXIF, no GPS)."""
     if path.suffix.lower() in (".heic", ".heif"):
         jpg = tmp / (path.stem + ".jpg")
         subprocess.run(["sips", "-s", "format", "jpeg", str(path), "--out", str(jpg)],
@@ -84,10 +85,17 @@ def load_upright(path: Path, tmp: Path) -> Image.Image:
         path = jpg
     img = Image.open(path)
     img = ImageOps.exif_transpose(img)  # apply the phone's rotation to the pixels
-    img = img.convert("RGB")              # fresh image: no EXIF, no GPS
+    return img.convert("RGB")
+
+
+def shrink(img: Image.Image) -> Image.Image:
     # Fixed preprocessing: long side 2048 px for every model (pilot: EasyOCR ~2x faster, same CER)
     img.thumbnail((2048, 2048), Image.LANCZOS)
     return img
+
+
+def load_upright(path: Path, tmp: Path) -> Image.Image:
+    return shrink(open_upright(path, tmp))
 
 
 def parse_shots(spec: str | None, n: int) -> list[int]:
