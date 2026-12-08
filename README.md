@@ -12,29 +12,35 @@ point, sign, fraction, power or unit.
 ## What's new in this branch
 
 - **Both tools in one service.** The app can switch between EasyOCR and Pix2Text.
-- **Combined benchmark.** The same 30 problems as typeset images (30 sharp, 30 blurred) and as 73 real
-  photos (30 printed, 30 on a screen, 13 handwritten).
+- **Combined benchmark.** The same 30 problems as typeset images (30 sharp, 30 blurred) and as 90 real
+  photos (30 printed, 30 on a screen, 30 handwritten).
 - **Automatic scoring.** Counts critical errors by type.
-- **Reading order.** Puts EasyOCR's words back in the right order.
+- **Reading order.** Fixes the order of words and lines for both tools.
 - **Energy.** Energy per image for both tools. See [benchmarks/ocr_eval/](benchmarks/ocr_eval/).
-- **Hand-label sheets.** For checking the scoring by hand. Not filled in yet.
+- **Hand labels.** We each labeled 40 transcripts. The scorer agreed with us on 38 of 40 (kappa 0.89).
+  See [benchmarks/README.md](benchmarks/README.md#photo-pilot-running-and-scoring).
 - **Licenses and related work.** See [LICENSES.md](LICENSES.md) and [RELATED_WORK.md](RELATED_WORK.md).
 
 ## Results so far
 
-Share of images read with no critical errors:
+Share of images read with no critical errors. The range is the 95% interval. A p under 0.05 means the gap is
+unlikely to be chance.
 
-| Images | EasyOCR | Pix2Text |
-|---|---|---|
-| Typeset, sharp (30) | 60% | 87% |
-| Typeset, blurred (30) | 37% | 87% |
-| Photo of screen (30) | 63% | 73% |
-| Photo of print (30) | 50% | 63% |
-| Photo of handwriting (13) | 0% | 0% |
+| Images | EasyOCR | Pix2Text | p |
+|---|---|---|---|
+| Typeset, sharp (30) | 60% (42–75%) | 90% (74–97%) | 0.004 |
+| Typeset, blurred (30) | 37% (22–54%) | 87% (70–95%) | < 0.001 |
+| Photo of screen (30) | 63% (46–78%) | 80% (63–90%) | 0.267 |
+| Photo of print (30) | 57% (39–73%) | 80% (63–90%) | 0.065 |
+| Photo of handwriting (30) | 0% (0–11%) | 3% (1–17%) | 1.000 |
+| MathWriting handwriting, many writers (300) | 2% (1–5%) | 47% (42–53%) | < 0.001 |
 
-EasyOCR's results use the reading-order fix. The printed photos have text showing through from the next
-sheet and will be retaken. The 13 handwritten photos are mostly math-symbol problems, so compare them with
-the 13-problem table in [summary.md](data/pilot/results/combined/summary.md).
+- Both tools use the reading-order fix.
+- The printed and handwritten photos were retaken in December. See [data/pilot/README.md](data/pilot/README.md#importing).
+- Neither tool can read our handwriting (one writer). Most pages have at least one misread number.
+- EasyOCR used about 7 times the energy of Pix2Text per correct reading. Energy was measured on the old
+  photos and needs to be measured again.
+- All numbers: [summary_ci.md](data/pilot/results/combined/summary_ci.md).
 
 ## Run the app
 
@@ -67,6 +73,7 @@ Help: [prototype/SETUP.md](prototype/SETUP.md)
 .venv/bin/python -m unittest discover -s benchmarks -p "test_*.py"
 .venv/bin/python -m unittest discover -s benchmarks/ocr_eval -p "test_*.py"
 .venv/bin/python -m unittest discover -s OCR -p "test_*.py"
+.venv/bin/python -m unittest discover -s data/tools -p "test_*.py"
 ```
 
 ## What's in each folder

@@ -1,64 +1,64 @@
 image_id,problem_id,shot,condition,split,path,device,lighting,angle,writer,notes
-gsm-0563_printed,gsm-0563,1,printed,dev,photos/printed/gsm-0563_printed.jpg,,,,,
-gsm-0988_printed,gsm-0988,2,printed,dev,photos/printed/gsm-0988_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1083_printed,gsm-1083,3,printed,dev,photos/printed/gsm-1083_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0574_printed,gsm-0574,4,printed,dev,photos/printed/gsm-0574_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0541_printed,gsm-0541,5,printed,dev,photos/printed/gsm-0541_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0669_printed,gsm-0669,6,printed,dev,photos/printed/gsm-0669_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1279_printed,gsm-1279,7,printed,dev,photos/printed/gsm-1279_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0714_printed,gsm-0714,8,printed,dev,photos/printed/gsm-0714_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0512_printed,gsm-0512,9,printed,dev,photos/printed/gsm-0512_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0426_printed,gsm-0426,10,printed,dev,photos/printed/gsm-0426_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0093_printed,gsm-0093,11,printed,dev,photos/printed/gsm-0093_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1213_printed,gsm-1213,12,printed,dev,photos/printed/gsm-1213_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0413_printed,gsm-0413,13,printed,dev,photos/printed/gsm-0413_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0080_printed,gsm-0080,14,printed,dev,photos/printed/gsm-0080_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0631_printed,gsm-0631,15,printed,dev,photos/printed/gsm-0631_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1159_printed,gsm-1159,16,printed,dev,photos/printed/gsm-1159_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-0912_printed,gsm-0912,17,printed,dev,photos/printed/gsm-0912_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1002_printed,gsm-1002,18,printed,dev,photos/printed/gsm-1002_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1280_printed,gsm-1280,19,printed,dev,photos/printed/gsm-1280_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-gsm-1203_printed,gsm-1203,20,printed,dev,photos/printed/gsm-1203_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-math-pre-0496_printed,math-pre-0496,21,printed,dev,photos/printed/math-pre-0496_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-math-alg-0480_printed,math-alg-0480,22,printed,dev,photos/printed/math-alg-0480_printed.jpg,,,,,
-math-alg-1185_printed,math-alg-1185,23,printed,dev,photos/printed/math-alg-1185_printed.jpg,,,,,
-math-ialg-0647_printed,math-ialg-0647,24,printed,dev,photos/printed/math-ialg-0647_printed.jpg,,,,,rotated 90 deg CCW at import (saved sideways)
-math-pre-0816_printed,math-pre-0816,25,printed,dev,photos/printed/math-pre-0816_printed.jpg,,,,,
-math-alg-1000_printed,math-alg-1000,26,printed,dev,photos/printed/math-alg-1000_printed.jpg,,,,,
-math-ialg-0363_printed,math-ialg-0363,27,printed,dev,photos/printed/math-ialg-0363_printed.jpg,,,,,
-math-pre-0555_printed,math-pre-0555,28,printed,dev,photos/printed/math-pre-0555_printed.jpg,,,,,
-math-alg-0366_printed,math-alg-0366,29,printed,dev,photos/printed/math-alg-0366_printed.jpg,,,,,
-math-ialg-0060_printed,math-ialg-0060,30,printed,dev,photos/printed/math-ialg-0060_printed.jpg,,,,,
-gsm-0563_handwritten,gsm-0563,1,handwritten,dev,photos/handwritten/gsm-0563_handwritten.jpg,,,,,
-gsm-0988_handwritten,gsm-0988,2,handwritten,dev,photos/handwritten/gsm-0988_handwritten.jpg,,,,,
-gsm-1083_handwritten,gsm-1083,3,handwritten,dev,photos/handwritten/gsm-1083_handwritten.jpg,,,,,
-gsm-0574_handwritten,gsm-0574,4,handwritten,dev,,,,,,
-gsm-0541_handwritten,gsm-0541,5,handwritten,dev,,,,,,
-gsm-0669_handwritten,gsm-0669,6,handwritten,dev,,,,,,
-gsm-1279_handwritten,gsm-1279,7,handwritten,dev,,,,,,
-gsm-0714_handwritten,gsm-0714,8,handwritten,dev,,,,,,
-gsm-0512_handwritten,gsm-0512,9,handwritten,dev,,,,,,
-gsm-0426_handwritten,gsm-0426,10,handwritten,dev,,,,,,
-gsm-0093_handwritten,gsm-0093,11,handwritten,dev,,,,,,
-gsm-1213_handwritten,gsm-1213,12,handwritten,dev,,,,,,
-gsm-0413_handwritten,gsm-0413,13,handwritten,dev,,,,,,
-gsm-0080_handwritten,gsm-0080,14,handwritten,dev,,,,,,
-gsm-0631_handwritten,gsm-0631,15,handwritten,dev,,,,,,
-gsm-1159_handwritten,gsm-1159,16,handwritten,dev,,,,,,
-gsm-0912_handwritten,gsm-0912,17,handwritten,dev,,,,,,
-gsm-1002_handwritten,gsm-1002,18,handwritten,dev,,,,,,
-gsm-1280_handwritten,gsm-1280,19,handwritten,dev,,,,,,
-gsm-1203_handwritten,gsm-1203,20,handwritten,dev,,,,,,
-math-pre-0496_handwritten,math-pre-0496,21,handwritten,dev,photos/handwritten/math-pre-0496_handwritten.jpg,,,,,
-math-alg-0480_handwritten,math-alg-0480,22,handwritten,dev,photos/handwritten/math-alg-0480_handwritten.jpg,,,,,
-math-alg-1185_handwritten,math-alg-1185,23,handwritten,dev,photos/handwritten/math-alg-1185_handwritten.jpg,,,,,
-math-ialg-0647_handwritten,math-ialg-0647,24,handwritten,dev,photos/handwritten/math-ialg-0647_handwritten.jpg,,,,,
-math-pre-0816_handwritten,math-pre-0816,25,handwritten,dev,photos/handwritten/math-pre-0816_handwritten.jpg,,,,,
-math-alg-1000_handwritten,math-alg-1000,26,handwritten,dev,photos/handwritten/math-alg-1000_handwritten.jpg,,,,,
-math-ialg-0363_handwritten,math-ialg-0363,27,handwritten,dev,photos/handwritten/math-ialg-0363_handwritten.jpg,,,,,
-math-pre-0555_handwritten,math-pre-0555,28,handwritten,dev,photos/handwritten/math-pre-0555_handwritten.jpg,,,,,
-math-alg-0366_handwritten,math-alg-0366,29,handwritten,dev,photos/handwritten/math-alg-0366_handwritten.jpg,,,,,
-math-ialg-0060_handwritten,math-ialg-0060,30,handwritten,dev,photos/handwritten/math-ialg-0060_handwritten.jpg,,,,,
+gsm-0563_printed,gsm-0563,1,printed,dev,photos/printed/gsm-0563_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9179.HEIC (printed problem and handwritten copy on one page)
+gsm-0988_printed,gsm-0988,2,printed,dev,photos/printed/gsm-0988_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9178.HEIC (printed problem and handwritten copy on one page)
+gsm-1083_printed,gsm-1083,3,printed,dev,photos/printed/gsm-1083_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9177.HEIC (printed problem and handwritten copy on one page)
+gsm-0574_printed,gsm-0574,4,printed,dev,photos/printed/gsm-0574_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9196.HEIC (printed problem and handwritten copy on one page)
+gsm-0541_printed,gsm-0541,5,printed,dev,photos/printed/gsm-0541_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9195.HEIC (printed problem and handwritten copy on one page)
+gsm-0669_printed,gsm-0669,6,printed,dev,photos/printed/gsm-0669_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9194.HEIC (printed problem and handwritten copy on one page)
+gsm-1279_printed,gsm-1279,7,printed,dev,photos/printed/gsm-1279_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9193.HEIC (printed problem and handwritten copy on one page)
+gsm-0714_printed,gsm-0714,8,printed,dev,photos/printed/gsm-0714_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9192.HEIC (printed problem and handwritten copy on one page)
+gsm-0512_printed,gsm-0512,9,printed,dev,photos/printed/gsm-0512_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9191.HEIC (printed problem and handwritten copy on one page)
+gsm-0426_printed,gsm-0426,10,printed,dev,photos/printed/gsm-0426_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9190.HEIC (printed problem and handwritten copy on one page)
+gsm-0093_printed,gsm-0093,11,printed,dev,photos/printed/gsm-0093_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9189.HEIC (printed problem and handwritten copy on one page)
+gsm-1213_printed,gsm-1213,12,printed,dev,photos/printed/gsm-1213_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9188.HEIC (printed problem and handwritten copy on one page)
+gsm-0413_printed,gsm-0413,13,printed,dev,photos/printed/gsm-0413_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9187.HEIC (printed problem and handwritten copy on one page)
+gsm-0080_printed,gsm-0080,14,printed,dev,photos/printed/gsm-0080_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9186.HEIC (printed problem and handwritten copy on one page)
+gsm-0631_printed,gsm-0631,15,printed,dev,photos/printed/gsm-0631_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9185.HEIC (printed problem and handwritten copy on one page)
+gsm-1159_printed,gsm-1159,16,printed,dev,photos/printed/gsm-1159_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9184.HEIC (printed problem and handwritten copy on one page)
+gsm-0912_printed,gsm-0912,17,printed,dev,photos/printed/gsm-0912_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9183.HEIC (printed problem and handwritten copy on one page)
+gsm-1002_printed,gsm-1002,18,printed,dev,photos/printed/gsm-1002_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9182.HEIC (printed problem and handwritten copy on one page)
+gsm-1280_printed,gsm-1280,19,printed,dev,photos/printed/gsm-1280_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9181.HEIC (printed problem and handwritten copy on one page)
+gsm-1203_printed,gsm-1203,20,printed,dev,photos/printed/gsm-1203_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9180.HEIC (printed problem and handwritten copy on one page)
+math-pre-0496_printed,math-pre-0496,21,printed,dev,photos/printed/math-pre-0496_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9176.HEIC (printed problem and handwritten copy on one page)
+math-alg-0480_printed,math-alg-0480,22,printed,dev,photos/printed/math-alg-0480_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9175.HEIC (printed problem and handwritten copy on one page)
+math-alg-1185_printed,math-alg-1185,23,printed,dev,photos/printed/math-alg-1185_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9174.HEIC (printed problem and handwritten copy on one page)
+math-ialg-0647_printed,math-ialg-0647,24,printed,dev,photos/printed/math-ialg-0647_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9173.HEIC (printed problem and handwritten copy on one page)
+math-pre-0816_printed,math-pre-0816,25,printed,dev,photos/printed/math-pre-0816_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9172.HEIC (printed problem and handwritten copy on one page)
+math-alg-1000_printed,math-alg-1000,26,printed,dev,photos/printed/math-alg-1000_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9171.HEIC (printed problem and handwritten copy on one page)
+math-ialg-0363_printed,math-ialg-0363,27,printed,dev,photos/printed/math-ialg-0363_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9170.HEIC (printed problem and handwritten copy on one page)
+math-pre-0555_printed,math-pre-0555,28,printed,dev,photos/printed/math-pre-0555_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9169.HEIC (printed problem and handwritten copy on one page)
+math-alg-0366_printed,math-alg-0366,29,printed,dev,photos/printed/math-alg-0366_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9168.HEIC (printed problem and handwritten copy on one page)
+math-ialg-0060_printed,math-ialg-0060,30,printed,dev,photos/printed/math-ialg-0060_printed.jpg,iPhone 16 Pro,room light,overhead,,cut from sheet photo IMG_9167.HEIC (printed problem and handwritten copy on one page)
+gsm-0563_handwritten,gsm-0563,1,handwritten,dev,photos/handwritten/gsm-0563_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9179.HEIC (printed problem and handwritten copy on one page); copy: 'cost' for 'costs' and a full stop for the final '?'; crossed-out mark before 'his'
+gsm-0988_handwritten,gsm-0988,2,handwritten,dev,photos/handwritten/gsm-0988_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9178.HEIC (printed problem and handwritten copy on one page); copy: 'cost' for 'costs'
+gsm-1083_handwritten,gsm-1083,3,handwritten,dev,photos/handwritten/gsm-1083_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9177.HEIC (printed problem and handwritten copy on one page)
+gsm-0574_handwritten,gsm-0574,4,handwritten,dev,photos/handwritten/gsm-0574_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9196.HEIC (printed problem and handwritten copy on one page)
+gsm-0541_handwritten,gsm-0541,5,handwritten,dev,photos/handwritten/gsm-0541_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9195.HEIC (printed problem and handwritten copy on one page)
+gsm-0669_handwritten,gsm-0669,6,handwritten,dev,photos/handwritten/gsm-0669_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9194.HEIC (printed problem and handwritten copy on one page); copy: 'ingridents' for 'ingredients'
+gsm-1279_handwritten,gsm-1279,7,handwritten,dev,photos/handwritten/gsm-1279_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9193.HEIC (printed problem and handwritten copy on one page); crossed-out mark before 'cost'
+gsm-0714_handwritten,gsm-0714,8,handwritten,dev,photos/handwritten/gsm-0714_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9192.HEIC (printed problem and handwritten copy on one page)
+gsm-0512_handwritten,gsm-0512,9,handwritten,dev,photos/handwritten/gsm-0512_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9191.HEIC (printed problem and handwritten copy on one page); copy: 'mililiters' for 'milliliters'
+gsm-0426_handwritten,gsm-0426,10,handwritten,dev,photos/handwritten/gsm-0426_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9190.HEIC (printed problem and handwritten copy on one page)
+gsm-0093_handwritten,gsm-0093,11,handwritten,dev,photos/handwritten/gsm-0093_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9189.HEIC (printed problem and handwritten copy on one page); copy: 'fact' for 'fast'
+gsm-1213_handwritten,gsm-1213,12,handwritten,dev,photos/handwritten/gsm-1213_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9188.HEIC (printed problem and handwritten copy on one page); copy: no full stop before 'For 11 months'; crossed-out mark before 'Stephen'
+gsm-0413_handwritten,gsm-0413,13,handwritten,dev,photos/handwritten/gsm-0413_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9187.HEIC (printed problem and handwritten copy on one page); copy: 'detect' for 'defect'
+gsm-0080_handwritten,gsm-0080,14,handwritten,dev,photos/handwritten/gsm-0080_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9186.HEIC (printed problem and handwritten copy on one page); crossed-out mark before the final '?'
+gsm-0631_handwritten,gsm-0631,15,handwritten,dev,photos/handwritten/gsm-0631_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9185.HEIC (printed problem and handwritten copy on one page)
+gsm-1159_handwritten,gsm-1159,16,handwritten,dev,photos/handwritten/gsm-1159_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9184.HEIC (printed problem and handwritten copy on one page)
+gsm-0912_handwritten,gsm-0912,17,handwritten,dev,photos/handwritten/gsm-0912_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9183.HEIC (printed problem and handwritten copy on one page)
+gsm-1002_handwritten,gsm-1002,18,handwritten,dev,photos/handwritten/gsm-1002_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9182.HEIC (printed problem and handwritten copy on one page)
+gsm-1280_handwritten,gsm-1280,19,handwritten,dev,photos/handwritten/gsm-1280_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9181.HEIC (printed problem and handwritten copy on one page)
+gsm-1203_handwritten,gsm-1203,20,handwritten,dev,photos/handwritten/gsm-1203_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9180.HEIC (printed problem and handwritten copy on one page)
+math-pre-0496_handwritten,math-pre-0496,21,handwritten,dev,photos/handwritten/math-pre-0496_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9176.HEIC (printed problem and handwritten copy on one page)
+math-alg-0480_handwritten,math-alg-0480,22,handwritten,dev,photos/handwritten/math-alg-0480_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9175.HEIC (printed problem and handwritten copy on one page)
+math-alg-1185_handwritten,math-alg-1185,23,handwritten,dev,photos/handwritten/math-alg-1185_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9174.HEIC (printed problem and handwritten copy on one page); crossed-out mark before 'then'
+math-ialg-0647_handwritten,math-ialg-0647,24,handwritten,dev,photos/handwritten/math-ialg-0647_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9173.HEIC (printed problem and handwritten copy on one page)
+math-pre-0816_handwritten,math-pre-0816,25,handwritten,dev,photos/handwritten/math-pre-0816_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9172.HEIC (printed problem and handwritten copy on one page)
+math-alg-1000_handwritten,math-alg-1000,26,handwritten,dev,photos/handwritten/math-alg-1000_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9171.HEIC (printed problem and handwritten copy on one page); crossed-out mark before 'expression'
+math-ialg-0363_handwritten,math-ialg-0363,27,handwritten,dev,photos/handwritten/math-ialg-0363_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9170.HEIC (printed problem and handwritten copy on one page)
+math-pre-0555_handwritten,math-pre-0555,28,handwritten,dev,photos/handwritten/math-pre-0555_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9169.HEIC (printed problem and handwritten copy on one page)
+math-alg-0366_handwritten,math-alg-0366,29,handwritten,dev,photos/handwritten/math-alg-0366_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9168.HEIC (printed problem and handwritten copy on one page); copy: 'answers' for 'answer'
+math-ialg-0060_handwritten,math-ialg-0060,30,handwritten,dev,photos/handwritten/math-ialg-0060_handwritten.jpg,iPhone 16 Pro,room light,overhead,Parth,cut from sheet photo IMG_9167.HEIC (printed problem and handwritten copy on one page)
 gsm-0563_screen,gsm-0563,1,screen,dev,photos/screen/gsm-0563_screen.jpg,,,,,
 gsm-0988_screen,gsm-0988,2,screen,dev,photos/screen/gsm-0988_screen.jpg,,,,,
 gsm-1083_screen,gsm-1083,3,screen,dev,photos/screen/gsm-1083_screen.jpg,,,,,

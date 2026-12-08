@@ -34,10 +34,10 @@ until the final run. Synthetic images are always reported separately from real p
 is present, the summary includes joules per image and joules per critical-free transcript. Each image's
 row lists its critical errors (for example `number: '12' -> '512'`) so they can be checked against hand labels.
 
-**Reading order.** EasyOCR sometimes returns a word after the rest of its line. The OCR service puts
-EasyOCR's text boxes back into reading order ([`OCR/line_order.py`](../OCR/line_order.py)) and labels it
-`easyocr+order` in results; the untouched order is kept in `raw_output`. Start it with `LENS_OCR_ORDER=0` to turn
-this off.
+**Reading order.** EasyOCR sometimes puts a word in the wrong place, and Pix2Text sometimes puts a whole
+line in the wrong place. The OCR service fixes the order for both ([`OCR/line_order.py`](../OCR/line_order.py)).
+Results call these `easyocr+order` and `pix2text+order`. The original order is kept in `raw_output`. Set
+`LENS_OCR_ORDER=0` to turn this off.
 
 **Energy.** On an Apple Silicon Mac, add `--energy` to `run_ocr.py` to record joules per image. Type
 `sudo -v` in the same terminal first and close other apps:
@@ -62,6 +62,19 @@ agreement and Cohen's kappa):
 .venv/bin/python benchmarks/label_agreement.py score --dir labels
 ```
 
+**Result (Dec 7).** We each labeled the same 40 transcripts on our own
+([`data/pilot/labels/agreement.md`](../data/pilot/labels/agreement.md)). The scorer agreed with each of us on
+38 of 40 (95%, kappa 0.89). We agreed with each other on all 40. Both misses were Pix2Text readings that the
+scorer wrongly marked as errors:
+
+- item 13: a cube root written as `\root3 \of{x}` was turned into the word `root3ofx`;
+- item 39: the second line of the problem came out first.
+
+Both are fixed ([`OCR/latex_plain.py`](../OCR/latex_plain.py) and `pix2text+order`). The 95% is from before the
+fixes. The MathWriting references use the same converter, so they were rebuilt with
+`build_mathwriting.py --refs-only` (76 of 300 changed). Some labeled readings come from the old photos; that
+is fine, since the labels check the scorer, not the photos.
+
 Tests:
 
 ```bash
@@ -79,7 +92,7 @@ changes. From the repo root:
 .venv/bin/python data/tools/render_typeset.py
 .venv/bin/python benchmarks/read_images.py          # about 15 minutes
 .venv/bin/python benchmarks/compare_conditions.py
-.venv/bin/python benchmarks/uncertainty.py          # 95% intervals and paired tests, a few seconds
+.venv/bin/python benchmarks/uncertainty.py --energy benchmarks/results/energy_pilot.json   # 95% intervals, paired tests
 ```
 
 For energy, see [`ocr_eval/README.md`](ocr_eval/README.md). The results are in
@@ -111,14 +124,14 @@ Critical errors are counted by [`scoring.py`](scoring.py), which now has both sc
 
 Read the numbers with care:
 
-- The printed photos have text showing through from the next sheet, so their numbers are too low.
-- Only 13 problems have a handwritten photo, and 10 of those are math-symbol problems. Compare
-  handwriting with the 13-problem table only.
+- The printed and handwritten photos were retaken in December ([`data/pilot/README.md`](../data/pilot/README.md#importing)).
+  The old printed photos had text showing through, and the old handwritten set had only 13 problems.
+- Energy (`energy_pilot.json`) was measured on the old photos and needs to be measured again.
 - The printed sheets use the same fonts as the typeset images, but not the same line breaks.
 
 # MathWriting handwriting test
 
-Our own handwritten photos come from one or two writers. [MathWriting](https://arxiv.org/abs/2404.10690)
+Our own handwritten photos come from one writer. [MathWriting](https://arxiv.org/abs/2404.10690)
 adds 300 handwritten expressions by many people, from its test split, as a separate test. They are single
 expressions, not full problems, and are drawn from pen strokes, so they are clean digital ink rather than
 photos of paper. Report them in their own table, not mixed with the photos. How the sample is drawn and what
