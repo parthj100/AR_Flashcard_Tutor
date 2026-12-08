@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Problems | 20 GSM8K (money, decimals, percents, fractions, plain) + 10 MATH (fractions, exponents, roots, π, inequalities). All MIT; see [`../../LICENSES.md`](../../LICENSES.md) |
+| Problems | 20 GSM8K (money, decimals, percents, fractions, plain) + 10 MATH (fractions, exponents, roots, π, inequalities). All MIT; see [`LICENSES.md`](LICENSES.md) |
 | Split | All development set. Nothing here is the held-out test set |
 | Conditions | printed, handwritten, screen (photos you take) + synthetic (already generated in `synthetic/`) |
 | Machine for all runs | This Apple M5 MacBook |
