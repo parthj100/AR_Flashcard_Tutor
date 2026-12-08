@@ -130,6 +130,32 @@ Read the numbers with care:
   Energy depends on the machine, so compare tools, not machines.
 - The printed sheets use the same fonts as the typeset images, but not the same line breaks.
 
+## Does a critical error change the answer?
+
+The app hands the OCR text to phi4-mini. [`answer_test.py`](answer_test.py) asks it to solve each problem
+from the problem text and from each reading, and checks whether the answer changed. It needs Ollama
+running with phi4-mini.
+
+```bash
+.venv/bin/python benchmarks/answer_test.py
+```
+
+With a critical error the answer changed 84% of the time; without one, 13%. Those 13% often come from
+small differences the scorer ignores, such as a period read as a colon, which were enough to change
+this model's answer. Results: [`answers.md`](../data/pilot/results/combined/answers.md).
+
+## Can confidence flag a bad reading?
+
+[`confidence_check.py`](confidence_check.py) checks whether a tool's own confidence is lower when its
+reading has a critical error. No model needed.
+
+```bash
+.venv/bin/python benchmarks/confidence_check.py
+```
+
+It works well with handwriting included (AUC 0.84 to 0.86), less well without it (0.68 to 0.77).
+Results: [`confidence.md`](../data/pilot/results/combined/confidence.md).
+
 # MathWriting handwriting test
 
 Our own handwritten photos come from one writer. [MathWriting](https://arxiv.org/abs/2404.10690)

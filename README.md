@@ -40,6 +40,10 @@ unlikely to be chance.
 - Neither tool can read our handwriting (one writer). Most pages have at least one misread number.
 - EasyOCR used 6.4 times the energy of Pix2Text per correct reading (95% CI 4.8–9.1×). Per photo it was
   38 J against 8 J, measured on all 90 photos on an M5 Pro MacBook.
+- A critical error usually changes phi4-mini's answer: 84% of the time (77–89%), against 13% (8–18%)
+  without one. See [answers.md](data/pilot/results/combined/answers.md).
+- Each tool's own confidence is lower on bad readings (AUC 0.84 EasyOCR, 0.86 Pix2Text), but less
+  clearly without handwriting. See [confidence.md](data/pilot/results/combined/confidence.md).
 - All numbers: [summary_ci.md](data/pilot/results/combined/summary_ci.md).
 
 ## Run the app
@@ -66,6 +70,7 @@ Help: [prototype/SETUP.md](prototype/SETUP.md)
 
 - **Accuracy:** [benchmarks/README.md](benchmarks/README.md)
 - **Energy:** [benchmarks/ocr_eval/README.md](benchmarks/ocr_eval/README.md)
+- **Answer test and confidence check:** [benchmarks/README.md](benchmarks/README.md#does-a-critical-error-change-the-answer)
 
 ## Run the tests
 
