@@ -41,6 +41,9 @@ Writes, in --out (default data/mathwriting):
 
 Run:
   .venv/bin/python data/tools/build_mathwriting.py --n 300
+
+After a change to OCR/latex_plain.py, redo only the references (same sample, no strokes needed):
+  .venv/bin/python data/tools/build_mathwriting.py --refs-only
 """
 
 from __future__ import annotations
@@ -111,12 +114,44 @@ def usable(label: str, reference: str) -> str | None:
     return None
 
 
+def _ellipsis(ref: str) -> str:
+    return re.sub(r"·( ?·){2,}", "...", ref)
+
+
+def write_references(out: Path, refs: list[dict]) -> None:
+    with (out / "references.csv").open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["problem_id", "reference"])
+        w.writeheader()
+        w.writerows(refs)
+
+
+def refs_only(out: Path) -> int:
+    """Redo references.csv from the labels in problems.jsonl, keeping the same sample.
+
+    For when OCR/latex_plain.py changes: the references must go through the same
+    converter as Pix2Text's output. Needs no strokes, and does not redraw the sample.
+    """
+    problems = [json.loads(l) for l in (out / "problems.jsonl").read_text("utf-8").splitlines() if l]
+    with (out / "references.csv").open(newline="", encoding="utf-8") as fh:
+        old = {r["problem_id"]: r["reference"] for r in csv.DictReader(fh)}
+    refs = [{"problem_id": p["id"], "reference": _ellipsis(latex_to_plain(p["normalized_label"]))}
+            for p in problems]
+    write_references(out, refs)
+    changed = [r["problem_id"] for r in refs if old.get(r["problem_id"]) != r["reference"]]
+    print(f"Rewrote {out / 'references.csv'}: {len(changed)} of {len(refs)} references changed.")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build the MathWriting handwriting test.")
     ap.add_argument("--raw", type=Path, default=ROOT / "data" / "mathwriting" / "raw" / "mathwriting-2024" / "test")
     ap.add_argument("--out", type=Path, default=ROOT / "data" / "mathwriting")
     ap.add_argument("--n", type=int, default=300)
+    ap.add_argument("--refs-only", action="store_true",
+                    help="only redo references.csv from problems.jsonl (after a converter change)")
     args = ap.parse_args(argv)
+    if args.refs_only:
+        return refs_only(args.out)
 
     files = sorted(args.raw.glob("*.inkml"))
     if not files:
@@ -136,7 +171,7 @@ def main(argv=None) -> int:
             continue
         # \cdot\cdot\cdot is an ellipsis, written "..." (REFERENCE_STYLE.md). Fixed after the check
         # above so the seeded sample is the one the published results were run on.
-        ref = re.sub(r"·( ?·){2,}", "...", ref)
+        ref = _ellipsis(ref)
         kept.append((ann.get("sampleId", f.stem), f, ann, label, ref, strokes))
 
     if len(kept) < args.n:
@@ -162,10 +197,7 @@ def main(argv=None) -> int:
         w = csv.DictWriter(fh, fieldnames=list(manifest[0]))
         w.writeheader()
         w.writerows(manifest)
-    with (args.out / "references.csv").open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["problem_id", "reference"])
-        w.writeheader()
-        w.writerows(refs)
+    write_references(args.out, refs)
     (args.out / "problems.jsonl").write_text(
         "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in problems), encoding="utf-8")
     (args.out / "selection.json").write_text(json.dumps({

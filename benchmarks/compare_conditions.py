@@ -5,9 +5,11 @@ handwritten, read by the same tools.
 Critical errors are counted by benchmarks/scoring.py: numbers and symbols are
 compared in order, and "t0" for "to" is a spelling slip, not a wrong number.
 
-EasyOCR is reported twice: as it comes, and with its boxes put into reading
-order (OCR/line_order.py). The reordering is applied to the saved boxes, so
-it needs no extra OCR run.
+Each tool is reported twice: as it comes, and put into reading order
+(OCR/line_order.py): EasyOCR's word boxes, and Pix2Text's pieces, which it
+sometimes groups into the wrong lines. The reordering is applied to the saved
+boxes, so it needs no extra OCR run. (Pix2Text readings saved before its
+pieces had their own box can only be reordered line by line.)
 
 Reads   <kit>/results/combined/readings.jsonl   (from read_images.py)
 Writes, in the same folder:
@@ -35,14 +37,14 @@ ROOT = HERE.parent
 sys.path[:0] = [str(HERE), str(ROOT / "OCR")]
 
 from latex_plain import latex_to_plain  # noqa: E402
-from line_order import reading_order  # noqa: E402
+from line_order import reading_order, reorder_segments  # noqa: E402
 from scoring import CATEGORIES, score  # noqa: E402
 
 CONDITIONS = ("rendered", "rendered_blur", "screen", "printed", "handwritten", "mathwriting")
 LABEL = {"rendered": "Typeset, sharp", "rendered_blur": "Typeset, blurred", "screen": "Photo of screen",
          "printed": "Photo of print", "handwritten": "Photo of handwriting",
          "mathwriting": "MathWriting handwriting"}
-TOOLS = ("easyocr", "easyocr+order", "pix2text")
+TOOLS = ("easyocr", "easyocr+order", "pix2text", "pix2text+order")
 
 
 def plain_text(lines: list[dict]) -> str:
@@ -56,10 +58,12 @@ def plain_text(lines: list[dict]) -> str:
 
 
 def variants(reading: dict) -> list[tuple[str, list[dict]]]:
-    """(tool, lines) for one saved reading; EasyOCR also in reading order."""
+    """(tool, lines) for one saved reading, as it comes and in reading order."""
     out = [(reading["model"], reading["lines"])]
     if reading["model"] == "easyocr":
         out.append(("easyocr+order", reading_order(reading["lines"])))
+    elif reading["model"] == "pix2text":
+        out.append(("pix2text+order", reorder_segments(reading["lines"])))
     return out
 
 

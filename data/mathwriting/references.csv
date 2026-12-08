@@ -1,21 +1,21 @@
 problem_id,reference
-mw-001083e26028da36,"nablaI = (I_x, I_y)"
+mw-001083e26028da36,"∇I = (I_x, I_y)"
 mw-00eaf4f2d3d20bb1,B = ln(-b)
 mw-01cdd808862eab64,T^t: = S^1 × ... × S^1
 mw-02c6f6dea91a2a06,(RU^2D^-1BD^-1)
-mw-03762d643e1dbb50,nabla · P = -ρ_b
+mw-03762d643e1dbb50,∇ · P = -ρ_b
 mw-040b8e680187356c,R_j^* = d/a_j
 mw-0414df14fce6c763,1/3 = 0.(3)
 mw-05f89b48c79bb626,J = A_GT^2e^(-W/kT)
 mw-075bafa20749aeea,G_λ(σ) = 1/(σ + nλ)
-mw-0779103d3ae48bea,1/((iω - xi_1)^2 - xi_2^2)
-mw-077d9033a03aeed6,J^μ = partial_nuD^μnu
+mw-0779103d3ae48bea,1/((iω - ξ_1)^2 - ξ_2^2)
+mw-077d9033a03aeed6,J^μ = ∂_νD^μν
 mw-079f44a452590408,d = √(e) = 2R
 mw-09b45c1e26b0b097,h_ii = (H)_ii
 mw-09dd87f03ca075bb,"{p_x, p_y}_DB = -qB/(4c)"
-mw-0a027ccbfea4daec,D_μpsimapstoe^iLambdaD_μpsi
-mw-0d1875541c4fad5e,f - f(0)kappa
-mw-0d2bbf6b9ff2b595,L = sum_(r = 0)^4p_r(x)(d^r)/(dx^r)
+mw-0a027ccbfea4daec,D_μψmapstoe^iΛD_μψ
+mw-0d1875541c4fad5e,f - f(0)κ
+mw-0d2bbf6b9ff2b595,L = Σ_(r = 0)^4p_r(x)(d^r)/(dx^r)
 mw-0e609c655da6196f,a = (x - 1) ÷ 0.005
 mw-0ea11c2551e8367a,E_(1j) = (O_j)/(N_j)N_(1j)
 mw-0f89f5370f1ef174,Z_(in0) = (V_1)/(I_(in0)) = Z
@@ -28,11 +28,11 @@ mw-18e89dacf0401a2c,π(x) - π(x/2)
 mw-1932e5f55fba81ff,"r^2, √(r), exp(r)"
 mw-1a9d497380c12778,2^(-1/2)
 mw-1aefeef8094cb0de,6|_(2^2 = 3)
-mw-1b997f840ef6800b,A_(m_1)cap ... capA_(m_p)
+mw-1b997f840ef6800b,A_(m_1)∩ ... ∩A_(m_p)
 mw-1cd4d0b75bf03525,π_4 = hL/k = Nu
 mw-1d400889da6588da,EV = gwedgebigcircS_0^2V
-mw-1d60aa708e4800a0,eta_aμnueta_bμnu = 0
-mw-1ef9cddc0958c8ec,σ_y^2(tau) = (2π^2tau)/3h_-2
+mw-1d60aa708e4800a0,η_aμνη_bμν = 0
+mw-1ef9cddc0958c8ec,σ_y^2(τ) = (2π^2τ)/3h_-2
 mw-1fd9152f450eb7a2,"(x_i, y_j;x_(i + 1), y_(j + 1))"
 mw-217fc760806dbf64,B = ln(-b)
 mw-234120e6b603327e,√(n) ≥ (1.96σ)/0.5
@@ -45,18 +45,18 @@ mw-27201abce9d7cdab,"T_i: = T_(G, H_i)"
 mw-27ac8b497f2008b5,H_0(langleXrangle_m) < ∞
 mw-2951314e6b314e5a,41/18 ≈ 2.3
 mw-297ac5dbb85ff744,P(Z ≥ k) ≤ 1/(2k^2)
-mw-2af878fcfb1adfb4,E_(1s) = (zeta^2)/2 - zetaZ
+mw-2af878fcfb1adfb4,E_(1s) = (ζ^2)/2 - ζZ
 mw-2b6abf3359805464,ε_ij = 1/2(g_ij - g_ij^((0)))
 mw-2cadc4b837b49d74,d = 8(V_l)/(V_g)l
-mw-2d5791174f31d6cd,"Gamma = C([0,1], X)"
+mw-2d5791174f31d6cd,"Γ = C([0,1], X)"
 mw-2da3d1c42d8e28d6,(k + 1)^2 = k^3
 mw-2ea570958471cfff,(b^dagger)
 mw-2ed79be555d3dfcd,J_((1)) = J_((2))
 mw-3049fd61ad7c6dea,f^-1(y) = ±√(y)
 mw-3393d4f5cbbea1b8,"[Q^dagger, b} = dx/dt + iF"
-mw-347ed0666f12e1ca,x = zeta^(-1/(N - 1))
-mw-3776505931da8d2a,Q_j = (partialP)/(partialθ^j)|_(θ = θ_0)
-mw-394acc08c46d6113,G = (p^prime(x_k))/(p(x_k))
+mw-347ed0666f12e1ca,x = ζ^(-1/(N - 1))
+mw-3776505931da8d2a,Q_j = (∂P)/(∂θ^j)|_(θ = θ_0)
+mw-394acc08c46d6113,G = (p^′(x_k))/(p(x_k))
 mw-3b45a327b564f111,1/7 + 1/14 + 1/28 = 1/4
 mw-3b9bf1dac88841cf,(fxy) = ((fx)y)
 mw-3bd1711983890b01,P_1 = (1:√(2):1)
@@ -66,26 +66,26 @@ mw-3dd68dea9c2f3dfa,E[(X - E(X))^2]
 mw-3eee2f7e9c306174,D_d(E_e(p)) = p
 mw-40435b0b5c58dad8,log(1 + N/(n_t))
 mw-440cfcd869f2938e,P_HV|_H = T
-mw-4433fdb2831089ac,f^prime(a) > y > f^prime(b)
-mw-4479532c2c17f934,UsubsetR^2 × R_+
+mw-4433fdb2831089ac,f^′(a) > y > f^′(b)
+mw-4479532c2c17f934,U⊂R^2 × R_+
 mw-45737b656813c66e,axmod2^w
-mw-46a67543eecd0764,((F^μnu)^2)/4 + (μ^2)/2(A^μ)^2
+mw-46a67543eecd0764,((F^μν)^2)/4 + (μ^2)/2(A^μ)^2
 mw-486a6ac05e5661f2,"(0,0)"
 mw-4ad6fdefa81234ac,c ≥ 12]
 mw-4bfab5fea89c4189,PV/T = √(k_Pk_Vk_T)
 mw-4c24662eb81626ce,(ax^2 + 2bxy + cy^2
 mw-4e6c7a83548adc11,r = ∛(μ/(ω^2))
 mw-4e7dc485b989bc0c,q_b^a = δ_b^a + n^an_b
-mw-4edd23aecaf0de8d,zint_0^1x^-zxdx = sum_(n = 1)^∞(z^n)/(n^n)
-mw-5076e89ffd6b6ac6,"(partial/(partialx^1), ... , partial/(partialx^n))"
+mw-4edd23aecaf0de8d,z∫_0^1x^-zxdx = Σ_(n = 1)^∞(z^n)/(n^n)
+mw-5076e89ffd6b6ac6,"(∂/(∂x^1), ... , ∂/(∂x^n))"
 mw-51531a6c1b356d02,1/x ≈ 1 - x
 mw-5172d6d23f7719f4,(-N_c^2)/(N_f)d^((2))(N_f)
-mw-5708625e1fa4d50e,|psi(t)rangle = U(t)|psi(0)rangle
+mw-5708625e1fa4d50e,|ψ(t)rangle = U(t)|ψ(0)rangle
 mw-571413c99dde61f1,I_2 = D(b)f(b)b^2
 mw-57e367a16eb4f7c2,"D_RR(X, X) = (2σ)/(√(3))"
 mw-5815b431f52ea4b9,Ω = U^daggerΩU
 mw-58696141059aea22,"(M, < , ...)"
-mw-58eb69a8f4ec7552,"int^(cinC)F(c, c)"
+mw-58eb69a8f4ec7552,"∫^(c∈C)F(c, c)"
 mw-5bc207ecc3fd136c,q = q(0) + j(p(0))/(ωL)
 mw-5c644e396cb44081,√(a) · √(b) = √(a · b)
 mw-5d18e12b7b15fc31,y = x(n^x - 1)
@@ -93,24 +93,24 @@ mw-5d515540272b5dde,M_200 = M( < r_200)
 mw-5e44f7b56bf603f3,H_(ω^(ω + 1) + ω^ω + 1)(1) - 1
 mw-5e7a8fc3494612f1,"n, m = 1, ..., l_μ"
 mw-5f4f81c2037f3487,3^((F_n - 1)/2)
-mw-5fe292fe98d15547,V = √(-R/ρ(partialp)/(partialn))
+mw-5fe292fe98d15547,V = √(-R/ρ(∂p)/(∂n))
 mw-61ccdfacce793158,L = -1/(4μ_0)F^abF_ab
 mw-6240b5797336d2d2,k = ω√(LC) = ω/u
 mw-6535599272d3f342,p|q^k - 1
 mw-66740c7dedf9964f,k = lfloorx/Δ + 1/2rfloor
 mw-67fd1dfdc3fb850b,2^(H(p + ε)n)
 mw-681c83aec75ec03b,= |(I_p - 2iθI_p)|^(-1/2)
-mw-69e3f91d68572678,"[Ω]inH^3(M, R)"
+mw-69e3f91d68572678,"[Ω]∈H^3(M, R)"
 mw-6adff3121db71072,-1/12π^2
 mw-6b0496ed0d84a411,8π^2/105 ≈ 75.2%
 mw-6be17507587787ae,abca^-1b^-1d~?
-mw-6cb1a7a7dfa6b624,"g_(μ, nu)^λ(q)inZ[q]"
-mw-6e5f96c1767e25b8,Da_i = a_iD + a_i^prime
-mw-6e9026bf38f203f4,"vinT^1,0M"
+mw-6cb1a7a7dfa6b624,"g_(μ, ν)^λ(q)∈Z[q]"
+mw-6e5f96c1767e25b8,Da_i = a_iD + a_i^′
+mw-6e9026bf38f203f4,"v∈T^1,0M"
 mw-6ffe757d90ad9e32,"0/x = 0, x/x = 1"
 mw-70050a553542962a,123/11 ÷ 131/2 = 10/11
-mw-73f1820d2a3c3f86,σ^2*(X^primeX)^-1
-mw-742aa6bd4960819b,"sumf(T, c) = 1"
+mw-73f1820d2a3c3f86,σ^2*(X^′X)^-1
+mw-742aa6bd4960819b,"Σf(T, c) = 1"
 mw-7632321c717669a0,C_(1/2)
 mw-766d806fe06dfbb4,FDR ≤ (m_0)/mq
 mw-7698594a2f824c3c,U = (d_f)/2k_BT
@@ -118,42 +118,42 @@ mw-76d5b6afd43e6d92,cr + cs = a^2 + b^2
 mw-776947da34f74465,u = 1 + l^2 + m^2
 mw-776a4a05b7811dcc,U = I^(*a)N^-1
 mw-7a58a633808e06da,B_x: = π^-1(x)
-mw-7a8d561e9ed595fa,x^prime = √(1 - (v^2)/(c^2))
+mw-7a8d561e9ed595fa,x^′ = √(1 - (v^2)/(c^2))
 mw-7c77aef591cb246d,y = 1/2at^2 + v_yt + h
 mw-7d037c08fb7ed288,"E[h(x, X_1)]equiv0"
-mw-7d277b0be4eadca7,"vartheta = [vartheta^f, vartheta^s, vartheta^n]"
+mw-7d277b0be4eadca7,"θ = [θ^f, θ^s, θ^n]"
 mw-7d9b75c69494088e,x_k = (α - E_k)/β
 mw-7e905faf2b9d1a85,"[J_±, V_0] = √(2)V_±"
 mw-7e9462f24d46b63c,[x].P = Q
 mw-7f7ac404ad906395,r_t = ln(P_t/P_(t - 1))
 mw-806848b683bc9014,π_(X_4) - 1
-mw-80b9eb87393e5014,"eta(e_μ, e_nu) = eta_μnu"
+mw-80b9eb87393e5014,"η(e_μ, e_ν) = η_μν"
 mw-80f4df554a8d2d1e,[v = 1/2√(π)erf(x)]
 mw-8212d168250c0884,r = 1/(4(1 + √(n))^2)
 mw-82f8f53e7901d692,(|x|^p + |y|^p)^(1/p)
 mw-85719f647d566945,E_L[u] = E_M[u]
-mw-858ba9162a830afc,prod_(σinG_F)σ(J^(a_σ))
+mw-858ba9162a830afc,Π_(σ∈G_F)σ(J^(a_σ))
 mw-85bb26350bcc872c,EAS = √((2q)/(ρ_0))
-mw-8617ecb65be1d145,t_ik = sum_jc_ijc_jk
+mw-8617ecb65be1d145,t_ik = Σ_jc_ijc_jk
 mw-866a27285ae6dff2,(exp(M_t/2))_(t ≥ 0)
 mw-86c5d509efa29816,x_(n + 1)
-mw-87d09e8a16600722,Ω_Y^bullet(logD) → j_*Ω_X^bullet
+mw-87d09e8a16600722,Ω_Y^•(logD) → j_*Ω_X^•
 mw-87f715c495a3e6a9,2πt/log(t)
 mw-88079723f9c4130e,p_1/π_1 < p_2/π_2
 mw-881951f760925d4c,(n + 1)^(k_(n + 1))
-mw-883383be209e8680,lim_(n → ∞)sum_(i = n)^∞a_i = 0
+mw-883383be209e8680,lim_(n → ∞)Σ_(i = n)^∞a_i = 0
 mw-88aad69cf504c884,f^-1(f(x)) = x
 mw-8a517e771a4dd00c,x = p_i(e^t - 1)
 mw-8b48ead58604507c,2^2 + 2 + 1 - 1
 mw-8b725448dc697d41,{B^((i))}
 mw-8c6b39bffab9c39c,(0)(x^2 + 1) = 0
-mw-8d3ecdc9f58f9ec3,D = (2Eh^3)/(3(1 - nu^2))
+mw-8d3ecdc9f58f9ec3,D = (2Eh^3)/(3(1 - ν^2))
 mw-8e58bbd26ad721bf,2m - n ≈ √((2n)/π)
 mw-8e77b085a1a7db8b,d_e(n_e) = (c_e)/(n_e)
-mw-8f7d685c8fc55533,nabla_θ = D_dnabla
+mw-8f7d685c8fc55533,∇_θ = D_d∇
 mw-900c1931460b764e,E[c] = c
-mw-907e557cf69cb93c,(7)B_ab: = nabla_bk_a
-mw-91bc2c776148dc4f,g_kappaλ = eta_kappaλ =
+mw-907e557cf69cb93c,(7)B_ab: = ∇_bk_a
+mw-91bc2c776148dc4f,g_κλ = η_κλ =
 mw-9236821e26fd40e0,R_1 = (2a + b)/3
 mw-925991f51a2ee2d0,2r_- = √(2)(r_-+r_+)
 mw-925e600795a161c0,F_(q^k)^*
@@ -166,27 +166,27 @@ mw-9623d3a3a6a56557,lim_(x → +∞)f(x)
 mw-96b5f1b5599036ab,F_iiF_jj - F_ij^2 ≥ 0
 mw-972650f93fe0d5f4,E(X_i) = (nK_i)/N
 mw-97ab753a068ce23e,V_t = a_0 · M√(T/(T_0))
-mw-98586cd04dd1687b,mdotv = -(partialH)/(partialx)
-mw-9888460f12d42ec2,sum_(jinS)p_ijV(j) < ∞
+mw-98586cd04dd1687b,mdotv = -(∂H)/(∂x)
+mw-9888460f12d42ec2,Σ_(j∈S)p_ijV(j) < ∞
 mw-98af981c757c2b2f,f(ρ) < -1
 mw-9923cd1658b53395,"En = {0,1,2, ..., n}"
-mw-994ff8e299c69909,f(x^prime;s) ≥ f(x;s)
+mw-994ff8e299c69909,f(x^′;s) ≥ f(x;s)
 mw-99e34a9f04e80311,E ≤ O(V^(16/15 - ε))
-mw-9aba8dfe3d32589f,psi^([-1])
+mw-9aba8dfe3d32589f,ψ^([-1])
 mw-9b20d56b99a70803,A_ε^T = A_σ^-1
 mw-9b494d20d04c31fb,m_E = -A - 2B
 mw-9c0a015dfb0003cb,I(x) = (I_0)/(1 + βcxI_0)
 mw-9c0c780a9d9e3af4,A(t) = langlex(t)x(0)rangle_0
 mw-9c897cda37ed3ee0,||L_x||_((l^p)^*) = ||x||_q
-mw-9de262e4c1d80909,(P = P + P^prime)
+mw-9de262e4c1d80909,(P = P + P^′)
 mw-a0a705bae43b3970,2^(-1/4) ≈ 0.841
-mw-a2a1ccf4cc8948a6,C_xxsubseteqX × bigcup_(iinD)X_i
+mw-a2a1ccf4cc8948a6,C_xx⊆X × bigcup_(i∈D)X_i
 mw-a2e9e3ff165c69e8,1.96x^2 + 19.6x =
 mw-a3080a28131a9e01,R(x) = R/HH(x)
 mw-a32ffc322cf8c06a,110.7 ± 2.3%
 mw-a33aef6e8c57bb96,-1 < sin(x) < 0
 mw-a3819397d513d72c,|(d^2y)/(dx^2)| ≈ 1/R
-mw-a3ce9d34ff4d84e4,dotx^μ = (dx^μ)/dtau
+mw-a3ce9d34ff4d84e4,dotx^μ = (dx^μ)/dτ
 mw-a3eed242564809d3,2^(90(1024))
 mw-a60b492730c8fb47,e/p = w/(w + ε)
 mw-a6b8de124a6a84d0,Q(√(1 - p))
@@ -200,18 +200,18 @@ mw-ac8a1bc60623e58b,1/pq = 1/N × N/pq
 mw-ad00fa3a03eb39f3,(hL(P - U))/(2PU) + S/L
 mw-ad6692574c1d12ab,Z_(in0) = (V_1)/(I_(in0)) = Z
 mw-ae073c24f1bc2bda,1/14 + 1/21 + 1/42 = 1/7
-mw-aec41a1951cd0218,u · nablau = -1/ρnablap
+mw-aec41a1951cd0218,u · ∇u = -1/ρ∇p
 mw-af8c24b2ce22d8f5,10^-12m/s
 mw-af9d8b463ab1af8d,a^2 - b^2 = ab - b^2
-mw-afb8c844edcfca76,sum_(k < j)Prob(x_k)
+mw-afb8c844edcfca76,Σ_(k < j)Prob(x_k)
 mw-b0299dd8404fb341,"P(m, n) = f_m(1)"
 mw-b15ae852e6d4a0bb,α + γ = π/2
 mw-b3ca61fd2b50e554,W_n ≤ h^n((n - 1)!)/4
-mw-b3f6b5450aba32c3,"f_+, varphi"
+mw-b3f6b5450aba32c3,"f_+, φ"
 mw-b3fd654f9492f7de,p_x = -ihbard/dx
-mw-b47a019043f70f24,= J + ε_0(partialE)/(partialt)
+mw-b47a019043f70f24,= J + ε_0(∂E)/(∂t)
 mw-b4cf948124235b9c,CO = (VO_2)/(C_a - C_v)
-mw-b82d5cf9c79f5887,intd^dxpsiiD/psi
+mw-b82d5cf9c79f5887,∫d^dxψiD/ψ
 mw-b95f3dc982137648,1 ≤ p < +∞
 mw-bb0929a8fa2f03f6,Z_6 = Z_3 × Z_2
 mw-bbb952eea51765af,f = 2π^2(μN)/Pr/c
@@ -219,7 +219,7 @@ mw-bbf539d2d3fd68d8,√(k)(l + 5/2) = E_l
 mw-bc44a525c8ad9945,(P_i + P_o)/2 × 1/(P_o)
 mw-bca0e791e107c34e,M_x = (u_x)/(a_x) = W/(a_1)
 mw-bd8cbbe30ebeed73,||f||_BV = V_f(I)
-mw-c0a62bc63a06c3d0,sum_(i = 1)^ni
+mw-c0a62bc63a06c3d0,Σ_(i = 1)^ni
 mw-c1244e6956f585b6,A^+P = A^+ = QA^+
 mw-c21693dc7e6ab6d9,E_k = mc^2 - m_0c^2
 mw-c33e1c314c6744e6,θ = θ_s · (L^2)/(L_s^2) = L^2
@@ -227,61 +227,61 @@ mw-c360f04409c4690c,σ[N(R^nbackslashB_δ(x))]
 mw-c384c1c58462f687,VdV + (k.p)/(ρ^2).dρ = 0
 mw-c3b3f00dbdac4de1,(By + β)^n - B^ny^n
 mw-c3c230303c0093b3,"P_(s, max) = 3(R_T)/q(L^2)/h"
-mw-c3da98fc20d2aab5,1otimesz = b(1otimesz)b^-1
-mw-c43c95950429304e,Gamma_i = Gamma(1 + i/k)
+mw-c3da98fc20d2aab5,1⊗z = b(1⊗z)b^-1
+mw-c43c95950429304e,Γ_i = Γ(1 + i/k)
 mw-c43e357dde25f0aa,"Q_V(R_N, N|R_0.0)"
-mw-c61d323bbcb09e30,sumx*a^i = x/(1 - a)
+mw-c61d323bbcb09e30,Σx*a^i = x/(1 - a)
 mw-c8ba2b05ebc68c59,A = {x|P(x)}
-mw-c903502672c7ab59,H = intd^3xH
-mw-c9ee0cb545bf30fd,"(ThetasubsetR^r, S)"
+mw-c903502672c7ab59,H = ∫d^3xH
+mw-c9ee0cb545bf30fd,"(Θ⊂R^r, S)"
 mw-ca3cab2a2a1b5c6b,"L^1,1 = L^1"
-mw-ca60c808c7574613,"α(f(0), f^prime(0)) = 1"
-mw-cb7bce67edeb522e,E_T: = Eotimes_(O_S)O_T
+mw-ca60c808c7574613,"α(f(0), f^′(0)) = 1"
+mw-cb7bce67edeb522e,E_T: = E⊗_(O_S)O_T
 mw-ccad9deaac3f0cfd,(e^iax - e^-iax)/(2i)
 mw-ccb15f09cf6253ba,N(d_+)F
 mw-cce231af30ac0f07,= 1/(√(2))(|00rangle + |11rangle)
 mw-cdd37948ba4b5213,F^ × /F^( × 2)
-mw-ce64c96c16b25e08,"P^μ, J^μnu, M"
+mw-ce64c96c16b25e08,"P^μ, J^μν, M"
 mw-cfd722f4ccb4ed7d,f_z(x) = e^(ix^tZx/2)
 mw-cfef0168817703b9,f^-1(y) = (∛(y) - 8)/2
 mw-d0ce5e8f9e371705,β((f_T)/10) ≈ -j10
 mw-d0d53db9b5e61692,"K = (ω/c, k)"
 mw-d277ffaa701cfaa6,i_C = I_Sexp((v_BE)/(V_T))
 mw-d307915c1fbc614a,B_z(x) = B_0e^(-x/λ)
-mw-d42483a19aa85c7b,"U_t = e^itA, tinR"
+mw-d42483a19aa85c7b,"U_t = e^itA, t∈R"
 mw-d44b17faa9913b51,sin(α_R) = 1.22λ/D
-mw-d662850411f10bdf,"forallninN, |n|_* ≤ 1"
+mw-d662850411f10bdf,"∀n∈N, |n|_* ≤ 1"
 mw-d669923546e94481,"(T_0/2, T_1, ... , T_n)"
 mw-d7af82fee26da875,A = 1/2ππr^2
 mw-d82a6aabdf48a43a,x(t + t_0) = x(t)
 mw-d82acdca44583e15,Z/l × Z/l
 mw-d85805b3ee306175,E = E_B(1 - d/D)
 mw-d92ff41fe0d534b8,b^* = K/(1 - A - B)
-mw-da3821e63651c2e7,"θ_n: = I_([-N, N])(nablaf)/(|nablaf|)"
-mw-db99477e6a3e6c2c,W = intnRT/VdV
-mw-dc8fe7e7df65cfa7,"partial{(I^2, varphi_λ, S_λ)}_λinLambda"
-mw-e1cf863ad2ddfccc,OPL = int_Cn(s)ds
+mw-da3821e63651c2e7,"θ_n: = I_([-N, N])(∇f)/(|∇f|)"
+mw-db99477e6a3e6c2c,W = ∫nRT/VdV
+mw-dc8fe7e7df65cfa7,"∂{(I^2, φ_λ, S_λ)}_(λ∈Λ)"
+mw-e1cf863ad2ddfccc,OPL = ∫_Cn(s)ds
 mw-e222197ef88ca140,d^ny = f^((n))(x)(dx)^n
 mw-e317850619654d4a,F_(q^k)^*
 mw-e36a9b771f5f8940,O(nlog^(d - 1)n)
-mw-e38bc3fb76579bc8,(partialu)/partialtau = 1/2σ^2(partial^2u)/(partialx^2)
+mw-e38bc3fb76579bc8,(∂u)/(∂τ) = 1/2σ^2(∂^2u)/(∂x^2)
 mw-e46c49afa9741691,(γ = 1.4)
 mw-e571561f092f3288,(L - K + 1)^2
 mw-e815752766dfae7b,πln(3)√(3)
-mw-e844ff2554cbcd85,L_0^prime = x_2^prime - x_1^prime
-mw-e8ba63be581a53f5,P^x{tau < ∞}
+mw-e844ff2554cbcd85,L_0^′ = x_2^′-x_1^′
+mw-e8ba63be581a53f5,P^x{τ < ∞}
 mw-e93e50f30d01f889,u = (rλ√(1 - x))/2
 mw-e93f7ebd5e315a7a,|C| ≤ 2
-mw-ea0f4bb578894a61,(prod_(i = 1)^n(x - x_i))p(x)
+mw-ea0f4bb578894a61,(Π_(i = 1)^n(x - x_i))p(x)
 mw-eb01a46f8de66362,"μ^-1([ε, ∞))"
 mw-ecf71b0cc66cdcec,π/L · L/(2πT) = 0.5/T
 mw-ed4e69d3a182f329,p_o = p_(o + )
 mw-ee0d2b3fed4df6af,2c > q/2
-mw-f115232bce7fc917,nabla_XY = nabla_XY
+mw-f115232bce7fc917,∇_XY = ∇_XY
 mw-f2b1d2129eace817,f(z) = (e^iz)/z
 mw-f39e940bdd51af44,D^ε(ρ||σ)
 mw-f3be1c5e97b9d288,B = μ_0NI/(l_m)
-mw-f42a01427a546133,Ω_Lambdasimeq2/3
+mw-f42a01427a546133,Ω_Λsimeq2/3
 mw-f42b507ab316cbbb,N < N
 mw-f439b8df11b7ac3d,E ≤ O(V^(16/15 - ε))
 mw-f4d8c08d673d8d4f,B_ij = A_ij^(1/2)
@@ -289,13 +289,13 @@ mw-f50c7decf262ec9d,"t = 0, ... , T - 1"
 mw-f5204532167e1c0d,1 - λ/(√(1 + λ^2))
 mw-f680d5480d670126,0 = (v^2)/(c^2)
 mw-f77c8c6f7facb4e5,H_1 = -d · E
-mw-f80ec0f6a05ad84e,"((partialF)/(partialV))_(T, {N_i}) = -p"
+mw-f80ec0f6a05ad84e,"((∂F)/(∂V))_(T, {N_i}) = -p"
 mw-f8805b9308fc9cb3,R = a/(√(3))
-mw-fb5bd2f7bd5fc459,g_0 = k_0oplusp_0
+mw-fb5bd2f7bd5fc459,g_0 = k_0⊕p_0
 mw-fcb29830123cff23,"(dy, -dx) = nds"
 mw-fce6d7a3f4fcea9c,f^-1(y) = √(y)
 mw-fdc34c0f5933cbd5,D(p) = kp^-r
 mw-fe4eb9aa69d12aac,H^*(X)congH_(n - *)(X)
-mw-ff19780ada58dc17,L_p = sum_(einp)L_e
+mw-ff19780ada58dc17,L_p = Σ_(e∈p)L_e
 mw-ffe04fc2c139a33e,(coshx + sinhx)^n
 mw-fff5327f2c0ce528,"θ^1, θ^2, θ^1, θ^2"

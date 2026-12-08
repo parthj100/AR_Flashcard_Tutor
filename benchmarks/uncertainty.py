@@ -56,7 +56,7 @@ LABEL = {"rendered": "Typeset, sharp", "rendered_blur": "Typeset, blurred", "scr
          "printed": "Photo of print", "handwritten": "Photo of handwriting",
          "mathwriting": "MathWriting handwriting"}
 PHOTOS = ("screen", "printed", "handwritten")
-TOOLS = ("easyocr", "easyocr+order", "pix2text")
+TOOLS = ("easyocr", "easyocr+order", "pix2text", "pix2text+order")
 CATEGORIES = ("number", "decimal", "sign_operator", "fraction_exponent", "unit_currency")
 
 REPS = 10_000
@@ -311,12 +311,13 @@ def summary(rows, energy: dict | None = None) -> str:
     head = ["Comparison", "Problems", "Only first fine", "Only second fine",
             "Difference in critical-free rate (95% CI)", "McNemar p"]
     out += ["## Pix2Text against EasyOCR, same images", "",
-            "Positive difference = Pix2Text read more problems with no critical errors.", ""]
+            "Positive difference = Pix2Text read more problems with no critical errors. "
+            "Each tool is compared in reading order and as it comes.", ""]
     body = []
     for c in conds:
-        for e in ("easyocr", "easyocr+order"):
-            body.append(paired_row(f"pix2text vs {e}, {LABEL[c]}",
-                                   paired(cells[("pix2text", c)], cells[(e, c)])))
+        for p2t, e in (("pix2text+order", "easyocr+order"), ("pix2text", "easyocr")):
+            body.append(paired_row(f"{p2t} vs {e}, {LABEL[c]}",
+                                   paired(cells[(p2t, c)], cells[(e, c)])))
     out += table(head, body)
 
     others = [c for c in conds if c != "rendered"] if "rendered" in conds else []
@@ -344,19 +345,20 @@ def summary(rows, energy: dict | None = None) -> str:
 
     if energy:
         out += ["## Energy per correct reading", ""]
-        out += energy_per_correct(cells, energy, {"easyocr": "easyocr+order", "pix2text": "pix2text"})
+        out += energy_per_correct(cells, energy, {"easyocr": "easyocr+order", "pix2text": "pix2text+order"})
     return "\n".join(out)
 
 
 # --- Graph ---------------------------------------------------------------------------
 
-def figure(rows, out: Path, tools=("easyocr+order", "pix2text")) -> None:
+def figure(rows, out: Path, tools=("easyocr+order", "pix2text+order")) -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    color = {"easyocr+order": "#2a78d6", "easyocr": "#2a78d6", "pix2text": "#eb6834"}
-    name = {"easyocr+order": "EasyOCR (reading order)", "easyocr": "EasyOCR", "pix2text": "Pix2Text"}
+    color = {"easyocr+order": "#2a78d6", "easyocr": "#2a78d6", "pix2text": "#eb6834", "pix2text+order": "#eb6834"}
+    name = {"easyocr+order": "EasyOCR (reading order)", "easyocr": "EasyOCR",
+            "pix2text+order": "Pix2Text (reading order)", "pix2text": "Pix2Text"}
     surface, ink, ink2, muted, grid, axis = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
     plt.rcParams.update({
         "font.family": ["Arial", "DejaVu Sans"], "font.size": 13,
@@ -391,10 +393,14 @@ def figure(rows, out: Path, tools=("easyocr+order", "pix2text")) -> None:
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=len(tools), handlelength=1.1)
     h = fig.get_figheight()
     fig.text(0.04, 1 - 0.3 / h, "Images read with no critical error", fontsize=20, fontweight="bold", va="top")
+    hand = cells.get((tools[0], "handwritten"), {})
+    n_all = len({r["problem_id"] for r in rows})
     note = ("Lines show the 95% Wilson interval. Handwritten expressions by many writers, "
             "from the MathWriting test split." if conds == ["mathwriting"] else
-            "Lines show the 95% Wilson interval. Handwriting covers only 13 problems, "
-            "10 of them math-symbol problems.")
+            f"Lines show the 95% Wilson interval. Handwriting covers only {len(hand)} problems, "
+            f"{sum(r['source'] == 'math' for r in hand.values())} of them math-symbol problems."
+            if 0 < len(hand) < n_all else
+            f"Lines show the 95% Wilson interval. The same {n_all} problems in every image type.")
     fig.text(0.04, 1 - 0.72 / h, note, fontsize=13, color=ink2, va="top")
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=200)

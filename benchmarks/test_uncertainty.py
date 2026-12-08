@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from uncertainty import (  # noqa: E402
-    bootstrap, energy_per_correct, index, mcnemar_exact, newcombe_paired, paired, summary, wilson,
+    TOOLS, bootstrap, energy_per_correct, index, mcnemar_exact, newcombe_paired, paired, summary, wilson,
 )
 
 
@@ -150,9 +150,9 @@ class TestSummary(unittest.TestCase):
         for i in range(6):
             src = "math" if i < 2 else "gsm8k"
             for c in ("rendered", "rendered_blur", "screen", "printed"):
-                for t in ("easyocr", "easyocr+order", "pix2text"):
-                    rows.append(row(f"p{i}", c, t, int(t == "pix2text" or i % 2), edits=i, source=src))
-            for t in ("easyocr", "easyocr+order", "pix2text"):
+                for t in TOOLS:
+                    rows.append(row(f"p{i}", c, t, int(t.startswith("pix2text") or i % 2), edits=i, source=src))
+            for t in TOOLS:
                 if i < 3:
                     rows.append(row(f"p{i}", "handwritten", t, 0, edits=50, source=src))
         text = summary(rows)
@@ -161,13 +161,14 @@ class TestSummary(unittest.TestCase):
         self.assertIn("McNemar p", text)
 
     def test_mathwriting_only(self):
-        rows = [row(f"m{i}", "mathwriting", t, int(t == "pix2text"), source="mathwriting")
-                for i in range(5) for t in ("easyocr", "easyocr+order", "pix2text")]
+        rows = [row(f"m{i}", "mathwriting", t, int(t.startswith("pix2text")), source="mathwriting")
+                for i in range(5) for t in TOOLS]
         text = summary(rows)
         self.assertTrue(text.startswith("# MathWriting handwriting test with uncertainty"))
-        self.assertIn("| MathWriting handwriting | 0/5 (0%, 0%–43%) | 0/5 (0%, 0%–43%) | 5/5 (100%, 57%–100%) |",
-                      text)
-        self.assertIn("pix2text vs easyocr+order, MathWriting handwriting", text)
+        self.assertIn("| MathWriting handwriting | 0/5 (0%, 0%–43%) | 0/5 (0%, 0%–43%) | 5/5 (100%, 57%–100%) "
+                      "| 5/5 (100%, 57%–100%) |", text)
+        self.assertIn("pix2text+order vs easyocr+order, MathWriting handwriting", text)
+        self.assertIn("pix2text vs easyocr, MathWriting handwriting", text)
         self.assertNotIn("Word problems", text)
         self.assertNotIn("Typeset against photo", text)
 

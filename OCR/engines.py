@@ -165,7 +165,11 @@ class Pix2TextEngine(Engine):
                 else:
                     parts.append(t); kinds.add("text")
                 segments.append({"type": "math" if b["type"] in ("embedding", "isolated") else "text",
-                                 "text": t})
+                                 "text": t,
+                                 # Each piece keeps its own box, so line_order.reorder_segments can
+                                 # regroup pieces that Pix2Text put on the wrong line.
+                                 "bbox": _bbox(b["position"]),
+                                 "confidence": round(float(b.get("score", 0.0)), 4)})
             points = np.concatenate([np.asarray(b["position"]) for b in bs])
             lines.append({
                 "text": " ".join(parts),
