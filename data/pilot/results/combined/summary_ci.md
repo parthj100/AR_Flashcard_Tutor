@@ -100,8 +100,8 @@ Negative difference = the photo was read worse than the sharp typeset image.
 
 | Energy model | Accuracy from | Energy per image (median, range of rounds) | Critical-free | Energy per correct reading (95% CI) |
 |---|---|---|---|---|
-| easyocr | easyocr+order | 70.1 J (65.0–71.1) | 40% | 175 J (133–237) |
-| pix2text | pix2text+order | 13.5 J (13.0–15.2) | 54% | 25 J (21–32) |
+| easyocr | easyocr+order | 37.7 J (37.3–40.4) | 40% | 94 J (75–134) |
+| pix2text | pix2text+order | 8.1 J (8.0–8.4) | 54% | 15 J (13–18) |
 
-easyocr uses 7.1× the energy of pix2text per correct reading (95% CI 4.9–9.6×). Images: Photo of screen, Photo of print, Photo of handwriting. Energy per image itself is only shown with the min–max of 3 rounds: the images were measured as one batch, so there is no per-image spread.
+easyocr uses 6.4× the energy of pix2text per correct reading (95% CI 4.8–9.1×). Images: Photo of screen, Photo of print, Photo of handwriting. Energy per image itself is only shown with the min–max of 3 rounds: the images were measured as one batch, so there is no per-image spread.
 

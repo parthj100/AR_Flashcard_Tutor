@@ -126,7 +126,8 @@ Read the numbers with care:
 
 - The printed and handwritten photos were retaken in December ([`data/pilot/README.md`](../data/pilot/README.md#importing)).
   The old printed photos had text showing through, and the old handwritten set had only 13 problems.
-- Energy (`energy_pilot.json`) was measured on the old photos and needs to be measured again.
+- Energy (`energy_pilot.json`) was measured on the 90 December photos, 3 rounds, on an M5 Pro MacBook.
+  Energy depends on the machine, so compare tools, not machines.
 - The printed sheets use the same fonts as the typeset images, but not the same line breaks.
 
 # MathWriting handwriting test

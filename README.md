@@ -38,8 +38,8 @@ unlikely to be chance.
 - Both tools use the reading-order fix.
 - The printed and handwritten photos were retaken in December. See [data/pilot/README.md](data/pilot/README.md#importing).
 - Neither tool can read our handwriting (one writer). Most pages have at least one misread number.
-- EasyOCR used about 7 times the energy of Pix2Text per correct reading. Energy was measured on the old
-  photos and needs to be measured again.
+- EasyOCR used 6.4 times the energy of Pix2Text per correct reading (95% CI 4.8–9.1×). Per photo it was
+  38 J against 8 J, measured on all 90 photos on an M5 Pro MacBook.
 - All numbers: [summary_ci.md](data/pilot/results/combined/summary_ci.md).
 
 ## Run the app
