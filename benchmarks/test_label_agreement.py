@@ -115,6 +115,10 @@ class TestMakeAndScore(unittest.TestCase):
         self.assertIn("| scorer vs labeler A | 4 | any critical error | 100% | 1.00 |", out)
         self.assertIn("disagree on \"any critical error\": none", out)
 
+        named = self.run_cli("score", "--dir", str(self.out), "--names", "Ana", "Ben")
+        self.assertIn("| scorer vs labeler A (Ana) | 4 | any critical error | 100% | 1.00 |", named)
+        self.assertIn("labeler B (Ben): 0 of 4 items labeled", named)
+
     def test_score_needs_labels(self):
         self.make()
         with self.assertRaises(SystemExit):

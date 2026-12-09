@@ -17,7 +17,7 @@ point, sign, fraction, power or unit.
 - **Automatic scoring.** Counts critical errors by type.
 - **Reading order.** Fixes the order of words and lines for both tools.
 - **Energy.** Energy per image for both tools. See [benchmarks/ocr_eval/](benchmarks/ocr_eval/).
-- **Hand labels.** We each labeled 40 transcripts. The scorer agreed with us on 38 of 40 (kappa 0.89).
+- **Hand labels.** We each labeled 40 transcripts (Parthkumar Joshi sheet A, Alexis Juarez Gomez sheet B). The scorer agreed with us on 38 of 40 (kappa 0.89).
   See [benchmarks/README.md](benchmarks/README.md#photo-pilot-running-and-scoring).
 - **Licenses and related work.** See [LICENSES.md](LICENSES.md) and [RELATED_WORK.md](RELATED_WORK.md).
 

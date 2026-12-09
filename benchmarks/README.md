@@ -59,10 +59,10 @@ agreement and Cohen's kappa):
 
 ```bash
 .venv/bin/python benchmarks/label_agreement.py make --refs references.csv --preds ocr_easyocr.csv ocr_pix2text.csv --out-dir labels
-.venv/bin/python benchmarks/label_agreement.py score --dir labels
+.venv/bin/python benchmarks/label_agreement.py score --dir labels --names "Name A" "Name B"
 ```
 
-**Result (Dec 7).** We each labeled the same 40 transcripts on our own
+**Result (Dec 7).** We each labeled the same 40 transcripts on our own (sheet A: Parthkumar Joshi, sheet B: Alexis Juarez Gomez)
 ([`data/pilot/labels/agreement.md`](../data/pilot/labels/agreement.md)). The scorer agreed with each of us on
 38 of 40 (95%, kappa 0.89). We agreed with each other on all 40. Both misses were Pix2Text readings that the
 scorer wrongly marked as errors:
