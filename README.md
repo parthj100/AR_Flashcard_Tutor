@@ -23,26 +23,26 @@ point, sign, fraction, power or unit.
 
 ## Results so far
 
-Share of images read with no critical errors. The range is the 95% interval. A p under 0.05 means the gap is
+Images read with no critical errors, out of the number of images tested. The range is the 95% interval. A p under 0.05 means the gap is
 unlikely to be chance.
 
 | Images | EasyOCR | Pix2Text | p |
 |---|---|---|---|
-| Typeset, sharp (30) | 60% (42–75%) | 90% (74–97%) | 0.004 |
-| Typeset, blurred (30) | 37% (22–54%) | 87% (70–95%) | < 0.001 |
-| Photo of screen (30) | 63% (46–78%) | 80% (63–90%) | 0.267 |
-| Photo of print (30) | 57% (39–73%) | 80% (63–90%) | 0.065 |
-| Photo of handwriting (30) | 0% (0–11%) | 3% (1–17%) | 1.000 |
-| MathWriting handwriting, many writers (300) | 2% (1–5%) | 47% (42–53%) | < 0.001 |
+| Typeset, sharp | 18/30 = 60% (42–75%) | 27/30 = 90% (74–97%) | 0.004 |
+| Typeset, blurred | 11/30 = 37% (22–54%) | 26/30 = 87% (70–95%) | < 0.001 |
+| Photo of screen | 19/30 = 63% (46–78%) | 24/30 = 80% (63–90%) | 0.267 |
+| Photo of print | 17/30 = 57% (39–73%) | 24/30 = 80% (63–90%) | 0.065 |
+| Photo of handwriting | 0/30 = 0% (0–11%) | 1/30 = 3% (1–17%) | 1.000 |
+| MathWriting handwriting, many writers | 7/300 = 2% (1–5%) | 142/300 = 47% (42–53%) | < 0.001 |
 
 - Both tools use the reading-order fix.
 - The printed and handwritten photos were retaken in December. See [data/pilot/README.md](data/pilot/README.md#importing).
 - Neither tool can read our handwriting (one writer). Most pages have at least one misread number.
 - EasyOCR used 6.4 times the energy of Pix2Text per correct reading (95% CI 4.8–9.1×). Per photo it was
   38 J against 8 J, measured on all 90 photos on an M5 Pro MacBook.
-- A critical error usually changes phi4-mini's answer: 84% of the time (77–89%), against 13% (8–18%)
-  without one. See [answers.md](data/pilot/results/combined/answers.md).
-- Each tool's own confidence is lower on bad readings (AUC 0.84 EasyOCR, 0.86 Pix2Text), but less
+- A critical error usually changes phi4-mini's answer: 112 of 133 readings (84%, 77–89%), against 21 of
+  167 (13%, 8–18%) without one. See [answers.md](data/pilot/results/combined/answers.md).
+- Each tool's own confidence is lower on bad readings (AUC 0.84 EasyOCR, 0.86 Pix2Text, 150 readings each), but less
   clearly without handwriting. See [confidence.md](data/pilot/results/combined/confidence.md).
 - All numbers: [summary_ci.md](data/pilot/results/combined/summary_ci.md).
 
