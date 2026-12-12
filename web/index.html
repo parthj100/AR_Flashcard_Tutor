@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lens — read a math problem from a photo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- KaTeX draws Pix2Text's LaTeX. Without it the LaTeX is shown as text. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/scan" aria-label="Lens home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Lens</span>
+    </a>
+    <nav class="tabs" aria-label="Pages">
+      <a class="tab" data-page="scan" href="#/scan">Scan</a>
+      <a class="tab" data-page="results" href="#/results">Results</a>
+    </nav>
+    <div class="status" id="status" aria-live="polite"></div>
+  </header>
+
+  <main id="view"></main>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
