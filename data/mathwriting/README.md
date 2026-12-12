@@ -1,27 +1,26 @@
 # MathWriting handwriting test
 
-300 handwritten math expressions from the test split of MathWriting, written by many people, drawn as
-images from their pen strokes. A separate test of handwriting for the OCR tools; see
-[`benchmarks/README.md`](../../benchmarks/README.md#mathwriting-handwriting-test).
+300 handwritten math expressions from the MathWriting test set, written by many people. The images are
+drawn from the original pen strokes. We use them as a separate handwriting test; see
+[benchmarks/README.md](../../benchmarks/README.md#mathwriting-handwriting-test).
 
 | File | What it is |
 |---|---|
-| `images/` | One PNG per expression, drawn from the original strokes |
-| `references.csv` | The correct text, converted from the dataset's LaTeX label |
-| `problems.jsonl` | Each expression's MathWriting sample id and original labels |
-| `manifest.csv` | One row per image, condition `mathwriting` |
-| `selection.json` | Seed, sample size and how many expressions were left out and why |
+| `images/` | One image per expression |
+| `references.csv` | The correct text, converted from the dataset's LaTeX |
+| `manifest.csv` | One row per image |
+| `problems.jsonl`, `selection.json` | Where each expression came from, and how the sample was drawn |
 | `results/combined/` | Both tools' readings, scored |
-| `raw/` | The downloaded strokes. Git-ignored, not redistributed |
+| `raw/` | The downloaded data (not in the repo) |
 
-Rebuild with [`data/tools/build_mathwriting.py`](../tools/build_mathwriting.py).
+Rebuild with [build_mathwriting.py](../tools/build_mathwriting.py).
 
 ## License
 
-The images and references here are adapted from **MathWriting** by P. Gervais, A. Fadeeva and A. Maksai
-(Google), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Changes: a
-sample of the test split was drawn as images, and labels were converted from LaTeX to plain text. This folder
-is shared under the same license, for non-commercial use only. The rest of the repository is not.
+The images and references are adapted from **MathWriting** by P. Gervais, A. Fadeeva and A. Maksai
+(Google), under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). We drew a sample of
+the test set as images and converted the labels from LaTeX to plain text. This folder is shared under the
+same license, for non-commercial use only. The rest of the repository is not.
 
 > P. Gervais, A. Fadeeva, and A. Maksai, "MathWriting: A dataset for handwritten mathematical expression
 > recognition," arXiv:2404.10690, 2024.
