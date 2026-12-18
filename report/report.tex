@@ -1,0 +1,917 @@
+%%%%%%%% Lens final report, ICML 2027 format %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% "preprint" shows our names. Use the plain \usepackage{icml2027} for a blind version.
+\usepackage[preprint]{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% The ICML style asks for Times. pdflatex (Overleaf) gets it from the style
+% file. XeTeX (Tectonic) ignores that, so load a Times font here.
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+
+\icmltitlerunning{Critical OCR Errors in Photographed Math Problems}
+
+% The template prints a first-page footnote with the affiliation, email and a
+% "Preprint" line with the date. We leave all of it out.
+\makeatletter
+\renewcommand{\printAffiliationsAndNotice}[1]{\global\icml@noticeprintedtrue}
+\makeatother
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Measuring Critical OCR Errors in Photographed Math Problems}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Alexis Juarez Gomez}{}
+    \icmlauthor{Parthkumar Joshi}{}
+  \end{icmlauthorlist}
+
+  % No affiliation or contact email on purpose.
+
+  \icmlkeywords{OCR, math word problems, handwriting, evaluation, energy}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Lens is a study app where a student takes a photo of a math problem, an OCR
+tool reads the text, and a small language model solves it. If the OCR tool
+misreads one number or sign, the model solves the wrong problem. In this
+project we tested two OCR tools that run on a laptop, EasyOCR and Pix2Text, on
+the same 30 math problems shown as five kinds of image: typeset (sharp and
+blurred) and photos of a screen, a printed page and handwriting. Instead of only
+using character error rate, we count \emph{critical errors}: mistakes that
+change the math, such as a wrong number, sign, fraction, power or unit.
+Pix2Text outperformed EasyOCR on every
+image type. The difference was significant on sharp typeset images (90\% vs.\ 60\%) and on 300
+handwritten expressions from MathWriting (47\% vs.\ 2\%), but on our photographs
+it was not statistically significant. Neither tool could read our handwriting
+(1 critical-free reading out of 60). The model's answer changed for
+84\% of readings with a critical error and 13\% of readings without one. EasyOCR
+consumed approximately six times as much energy as Pix2Text per correct reading.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Many students use apps that let them take a picture of a homework problem and
+get help with it. These apps have two steps. First, optical character
+recognition (OCR) turns the photo into text. Second, a solver (here, a language
+model) works on that text. The second step can only be as good as the first.
+If the OCR reads ``\$2000'' as ``\$200'', the solver will give a confident answer
+to a different problem, and the student may not notice. This example is real: it
+occurred in our experiments.
+
+Our app, Lens, follows this design. It runs everything on the student's own
+computer: an OCR tool reads the photo, and the small model Phi-4-mini
+\citep{phi4mini}, run through Ollama \citep{ollama}, solves it. Running locally
+means the photos stay private and the app has no cost per use. However, it also requires
+OCR tools that are small enough for a laptop. We therefore set out to measure how accurately
+these tools read math problems and to characterize the errors they make.
+
+The usual way to score OCR is the character error rate (CER): the number of
+character edits needed to fix the text, divided by its length. CER treats every
+character the same, so a wrong comma counts the same as a wrong digit. For mathematical text,
+this is a serious limitation. A reading can have a low CER and still be unusable because a single
+number is wrong. So we count critical errors, and we call a reading
+\emph{critical-free} if it has none.
+
+Our central research question is: \textbf{how well can OCR read a math problem from a
+photo?} We address it through four hypotheses:
+
+\begin{itemize}
+  \item \textbf{H1:} Handwriting is the hardest kind of image.
+  \item \textbf{H2:} A math-aware OCR tool (Pix2Text) makes fewer critical
+        errors than a general one (EasyOCR).
+  \item \textbf{H3:} The math-aware tool costs more time and energy.
+  \item \textbf{H4:} CER overstates the quality of OCR readings.
+\end{itemize}
+
+Our contributions are:
+\begin{enumerate}
+  \item A small benchmark of 30 problems, each shown as five kinds of image, so
+        we can compare image types on the same problems.
+  \item A simple, rule-based scorer for five types of critical error, checked
+        against our own hand labels.
+  \item Results for EasyOCR and Pix2Text with 95\% intervals and paired tests,
+        and an analysis of the errors characteristic of each tool.
+  \item Three follow-up checks: does a critical error change the model's
+        answer, can the OCR tool's confidence flag bad readings, and how much
+        energy does each tool use per correct reading.
+\end{enumerate}
+
+%======================================================================
+\section{Related Work}
+%======================================================================
+
+\textbf{Math problems in photos.} The most closely related work is MathReal
+\citep{feng2025mathreal}, which collects 2,000 real phone photos of K--12 math
+questions and uses them to evaluate multimodal large language models. Its transcription score
+includes whether numbers and units match, but only as one part of a blended
+score. Although our study is smaller in scale, it focuses on lightweight OCR tools that run on a
+laptop, shows the same problem in several kinds of image, and measures energy.
+OCR-Robust \citep{cheng2026ocrrobust} tests how well vision-language models
+(models that take in both images and text) handle images that were damaged on purpose, which is close to our sharp vs.\
+blurred test. GSM8K-V \citep{yuan2026gsm8kv} turns word problems into pictures
+where the model has to work out the numbers from the scene, while our numbers are
+written text.
+
+\textbf{Math recognition.} There are many datasets and models for reading math
+expressions, such as MathWriting \citep{gervais2024mathwriting} for handwriting. These usually focus on single expressions,
+while our problems mix text and math.
+OmniHandwritingOCR \citep{guo2026omnihw} tests many systems on handwritten text
+and math. It covers handwriting only, so it does not compare the same problem
+typed and handwritten. 
+
+\textbf{OCR errors and the next step.} Earlier work shows that OCR errors hurt
+later language tasks \citep{vanstrien2020ocr}. \citet{sun2026goodocr} find that
+good OCR scores do not guarantee good results when the text is used to answer
+questions. 
+
+\textbf{Better metrics.} Prior work has also argued that string-matching metrics
+are insufficient for mathematical content. \citet{wang2025cdm} point out that the same
+formula can be written in different ways, so edit distance can be unfair, and
+they compare rendered images instead. \citet{seong2026pink} show that some models
+silently fix a student's mistakes while transcribing, and they use a language
+model as the grader. Our scorer is simpler. It uses fixed rules, so the same
+reading always gets the same score, and it only looks at the quantities.
+
+To our knowledge, no prior work compares lightweight OCR tools on the same English math
+problems across different kinds of image, while also counting errors by type and
+measuring energy. Our work is a new \emph{evaluation} of an existing problem, not
+a new model.
+
+%======================================================================
+\section{The Lens App}
+%======================================================================
+
+Lens is a web app that runs on the student's computer. It works in four steps:
+
+\begin{enumerate}
+  \item The student takes or uploads a photo of a problem.
+  \item A local OCR service reads the photo with EasyOCR, Pix2Text, or both.
+  \item The app shows the text. Lines where the tool had low confidence are
+        flagged, and the student can fix them.
+  \item Phi-4-mini solves the problem from the text and shows its work.
+\end{enumerate}
+
+This paper focuses on step 2, because any error there propagates to
+step 4. Step 3 was motivated by our results: we added it after observing how often a bad
+reading changes the answer (\cref{sec:answers}) and that confidence can catch some
+of the bad readings (\cref{sec:confidence}). 
+
+\textbf{User interface.} We used AI-assisted development tools to build the user interface (UI) of the app and to
+integrate it with the backend services. The UI has two pages. On the Scan page, the student uploads a
+photo or takes one with the camera, and picks Pix2Text, EasyOCR or both. The page then
+shows the text, highlights the lines to check, and lets the student fix them before
+asking for the answer. On the Results page, users can view charts of our results and open
+any image in the study to compare what each tool read with the correct text.
+
+The UI runs in the browser. It sends the photo to the OCR service, and then sends the
+checked text to Phi-4-mini through Ollama. Both run on the same computer, so the photo
+never has to leave it.
+
+%======================================================================
+\section{Method}
+%======================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/examples.pdf}
+  \caption{One of our 30 problems as all five kinds of image (cropped to the
+  text). On this problem, EasyOCR read ``\$4'' as ``S4'' in (a) and (b), Pix2Text
+  lost the ``\$'' in (c) and (d), and neither tool could read (e).}
+  \label{fig:examples}
+\end{figure*}
+
+\subsection{Problems}
+
+We picked 30 problems at random, using a fixed seed so the same set can be
+picked again. Twenty are word problems from the
+GSM8K test set \citep{cobbe2021gsm8k}, and ten are problems with math symbols from
+the MATH test set \citep{hendrycks2021math}. To ensure variety,
+we sampled a fixed number of problems from each category in \cref{tab:problems}.
+The MATH problems are from the easier levels (1 to 3), are short, and have no
+diagrams.
+
+\begin{table}[t]
+  \caption{The 30 problems by what they contain.}
+  \label{tab:problems}
+  \centering
+  \small
+  \begin{tabular}{llc}
+    \toprule
+    Source & Group & Problems \\
+    \midrule
+    GSM8K & Money          & 5 \\
+          & Decimals       & 4 \\
+          & Percents       & 4 \\
+          & Fractions      & 3 \\
+          & Whole numbers only  & 4 \\
+    \midrule
+    MATH  & Fractions      & 3 \\
+          & Exponents      & 2 \\
+          & Roots          & 2 \\
+          & $\pi$          & 1 \\
+          & Inequalities   & 2 \\
+    \midrule
+    Total &                & 30 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Images}
+
+Each problem was turned into five images, for 150 images in total.
+\cref{fig:examples} shows one problem in all five forms.
+
+\begin{itemize}
+  \item \textbf{Typeset, sharp:} a clean image made by a script from the problem
+        text. This is the easiest case.
+  \item \textbf{Typeset, blurred:} the same image with Gaussian blur (radius 2
+        pixels), simulating a photo that is slightly out of focus.
+  \item \textbf{Photo of screen:} the problem shown full screen and photographed
+        with a phone.
+  \item \textbf{Photo of print:} the problem printed on paper and photographed.
+  \item \textbf{Photo of handwriting:} the problem copied by hand on the same
+        page and photographed.
+\end{itemize}
+
+The print and handwriting photos were taken with an iPhone 16 Pro in room light,
+from above. Each page was photographed once and then cut into a printed part and
+a handwritten part. One author wrote all 30 handwritten copies, and we verified that
+no number or symbol was transcribed incorrectly.
+
+\textbf{MathWriting.} Our handwriting comes from only one person, so we also
+tested 300 expressions from the test set of MathWriting
+\citep{gervais2024mathwriting}, which were written by many people. We picked them at random, also with
+a fixed seed. We left out matrices and expressions with no number,
+sign, fraction or power, since the scorer would have no quantities to evaluate. These images
+are drawn from saved pen strokes, black on white. They are single expressions and
+not photos of paper, so we report them separately.
+
+\subsection{OCR tools}
+
+We compared two free tools:
+\begin{itemize}
+  \item \textbf{EasyOCR} \citep{easyocr} (version 1.7.2): a general tool for
+        reading plain text.
+  \item \textbf{Pix2Text} \citep{pix2text} (version 1.1.7): a tool built to read
+        both text and math. It finds the formulas in an image and returns them as
+        LaTeX, which is a way to write math as code.
+\end{itemize}
+
+Both were set to English and to run on the CPU. We did not train or tune
+them. One small part of Pix2Text (the part that finds text) uses Apple's own
+hardware support on Macs. Forcing it onto the CPU changed the running time by only
+about 1\%, so we kept the default setting.
+
+\textbf{Reading order.} Both tools return pieces of text with their positions, and
+the pieces do not always come out in the right order. For example, EasyOCR
+once moved the word ``buy'' from the middle of a sentence to the end. We implemented a
+post-processing step that groups the pieces into lines using their positions, then sorts the
+lines from top to bottom and each line from left to right. It does not change what
+was read, only the order. We use this step for both tools in all our results. It
+changed the number of critical-free readings by at most one per image type, but it
+helped CER, mostly for EasyOCR on handwriting (from 60.3\% to 35.7\%).
+
+\textbf{Same notation.} Pix2Text writes LaTeX and EasyOCR writes plain text. To ensure
+a fair comparison, we convert the LaTeX to plain text before scoring. For example,
+\verb|\frac{1}{3}| becomes \texttt{1/3}. The correct answers are written in the
+same style.
+
+\subsection{Critical-error scoring}
+
+Our scorer compares each reading with the correct text and counts five types of
+critical error:
+
+\begin{enumerate}
+  \item \textbf{Number:} a number is different, missing or extra.
+  \item \textbf{Decimal:} the digits are right, but the decimal point moved or
+        disappeared.
+  \item \textbf{Sign or operator:} a symbol such as $+$, $-$, $=$, $<$ or
+        $\sqrt{\phantom{x}}$ changed or disappeared.
+  \item \textbf{Fraction or exponent:} a fraction or power lost its structure, like
+        $x^2$ read as ``x2''.
+  \item \textbf{Unit or currency:} a \$, \%, degree sign or short unit like ``kg''
+        changed or disappeared.
+\end{enumerate}
+
+The scorer works in three steps. First, it pulls out only the parts of the text
+that carry a quantity. ``The bagel cost \$4, and the soup 25\% more'' becomes the
+list \texttt{\$ 4 25 \%}. Second, it lines up the list from the reading with the
+list from the correct text, using as few changes as possible. Third, every change,
+missing item or extra item counts as one critical error.
+
+Spelling, punctuation, capital letters and spacing are never critical. We also
+treat different ways of writing the same thing as equal, like ``1,000'' and
+``1000''. A common OCR slip is reading ``to'' as ``t0''. We do not count that as a
+number error, because it is still clearly the word ``to''.
+
+\textbf{Checking the scorer.} To see if the scorer agrees with people, we took 40
+readings from an earlier round of our images: 5 for each mix of tool and image
+type (typeset, screen, print and handwriting). Both authors labeled all 40 independently,
+without seeing the scorer's answers or each other's. On whether a reading had a
+critical error, we agreed with each other on all 40. The scorer agreed with each
+of us on 38 of 40 (Cohen's kappa 0.89).
+
+The two disagreements were the same for both annotators, and both were false positives. In one,
+our LaTeX converter did not support cube roots. In the other, Pix2Text
+read everything correctly but put the last line first. We fixed both problems
+after measuring the agreement, so the 38 of 40 is from before the fixes.
+
+\subsection{Statistics}
+
+With only 30 problems, our estimates carry considerable uncertainty, so we report a
+95\% interval for our main results. For critical-free rates we use the Wilson
+interval, which works well for small samples and for rates near
+0\% or 100\%. Both tools read the exact same images, so we compare them with the
+exact McNemar test. It only looks at the problems where one
+tool was right and the other was wrong. For the difference between two rates we
+use Newcombe's interval for paired data \citep{newcombe1998}.
+
+For CER and error counts we use a bootstrap. That is, we resample
+our set of problems 10,000 times and measure the variability of the result. We redraw
+problems and not single images, because the five images of one
+problem are related: an easy problem tends to be easy in every form. We did not
+correct the $p$-values for running many tests.
+
+\subsection{Follow-up checks}
+\label{sec:followup}
+
+\textbf{Does a critical error change the answer?} We asked Phi-4-mini to solve each
+problem from the correct text and from every OCR reading (150 images $\times$ 2
+tools $=$ 300 readings). We used the same prompt every time, with settings that make the model as
+repeatable as possible (temperature 0 and a fixed seed). Then we checked if the final answer changed. Two answers count as
+the same if they are the same number, so ``\$18'' and ``18.00'' match. Even under these settings, the model's output is not fully deterministic. We gave it each correct
+text twice, and it gave the same answer on 28 of 30 problems. So we count an answer
+as unchanged if it matches either of those two answers.
+
+\textbf{Can confidence flag a bad reading?} Both tools give a confidence score
+from 0 to 1 for each piece of text. We took the lowest score in each reading and
+checked how well it separates readings with a critical error from readings without
+one. We measure this with the AUC (area under the ROC curve). It is the chance that a
+reading with a critical error has a lower score than one without. An AUC of 0.5 corresponds to chance
+and 1.0 to perfect separation.
+
+\textbf{Energy.} We measured energy on an M5 Pro MacBook with the built-in
+\texttt{powermetrics} tool, which reports the power used by the CPU, GPU and
+Neural Engine. For each tool we measured idle power for 20 seconds and then ran
+the tool on all 90 photos (screen, print and handwriting). We did this three times
+and counted only the energy above idle. We then divided the energy per image by
+the critical-free rate on the same photos to get the \emph{energy per correct
+reading}.
+
+%======================================================================
+\section{Results}
+%======================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.97\textwidth]{figures/accuracy.pdf}
+  \caption{Share of images read with no critical error, for all problems and split
+  by problem type. Lines show the 95\% Wilson interval. Most of Pix2Text's lead
+  comes from the math-symbol problems, where EasyOCR never had a critical-free
+  reading.}
+  \label{fig:main}
+\end{figure*}
+
+\begin{table}[t]
+  \caption{Images read with no critical error (95\% interval in brackets). $p$ is
+  from the exact McNemar test between the two tools. There are 30 images per row,
+  except MathWriting with 300.}
+  \label{tab:main}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lccc}
+    \toprule
+    Images & EasyOCR & Pix2Text & $p$ \\
+    \midrule
+    Typeset, sharp   & 60\% (42--75) & 90\% (74--97) & 0.004 \\
+    Typeset, blurred & 37\% (22--54) & 87\% (70--95) & $<$0.001 \\
+    Photo of screen  & 63\% (46--78) & 80\% (63--90) & 0.267 \\
+    Photo of print   & 57\% (39--73) & 80\% (63--90) & 0.065 \\
+    Photo of handwriting & 0\% (0--11)   & 3\% (1--17)   & 1.000 \\
+    \midrule
+    MathWriting      & 2\% (1--5)   & 47\% (42--53) & $<$0.001 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Main results}
+
+\cref{tab:main} and \cref{fig:main} show the main results. Over all 30 problems,
+Pix2Text had more critical-free readings on every image type. The difference is
+statistically significant on the sharp typeset images (+30 points), the blurred typeset
+images (+50 points) and MathWriting (+45 points). On the photos of a screen and of
+a printed page, Pix2Text was still ahead (+17 and +23 points), but with 30 problems
+we cannot rule out chance ($p = 0.27$ and $p = 0.065$). So H2 is supported on
+typeset images and on MathWriting, but not yet on real photos.
+
+\textbf{Blur.} Blur substantially degraded EasyOCR (from 60\% to 37\%, $p = 0.016$) but had little
+effect on Pix2Text (from 90\% to 87\%, $p = 1.0$).
+
+\textbf{Typeset vs.\ photo.} Photos of a screen or a printed page were only slightly more difficult than
+clean images. For EasyOCR there was almost no difference. For Pix2Text, the screen and print
+photos were 10 points lower than the sharp images, but this difference was not statistically
+significant ($p = 0.38$ and $p = 0.25$).
+
+\textbf{Word problems vs.\ math symbols.} Splitting the problems by type accounts for
+most of the difference. On the 10 math-symbol problems, EasyOCR did not get a single
+critical-free reading on any image type, while Pix2Text got 60--80\% on everything
+except handwriting. On the 20 word problems, the two tools were close. EasyOCR
+was well behind only on blurred images (55\% vs.\ 100\%). On the screen and print
+photos of word problems, EasyOCR even did slightly better (36 of 40 vs.\ 33 of 40).
+So Pix2Text is the better choice when there is real math notation, but for plain
+text containing numbers, EasyOCR performs comparably.
+
+\subsection{Handwriting}
+
+Neither tool produced usable transcriptions of our handwritten photos. EasyOCR got 0 of 30 and Pix2Text
+got 1 of 30, which was the shortest problem (``Find 1/3 - 2/9''). This is much worse
+than the sharp typeset images ($p < 0.001$ for both tools), so H1 is supported.
+Moreover, these were not near misses. A handwritten reading had 5.7 critical errors
+on average with EasyOCR and 4.9 with Pix2Text. For example, Pix2Text read ``a restaurant for dinner. She
+ordered'' correctly in print, but in handwriting it came out as ``a resauvant G diner She de''.
+
+EasyOCR had a lower CER than Pix2Text on handwriting (36\% vs.\
+59\%). It recovered more of the letters correctly, but this offered no benefit, because the numbers
+were still wrong.
+
+On MathWriting, Pix2Text did much better (142 of 300) while EasyOCR again performed poorly (7
+of 300). A possible explanation is that these are short, clean expressions with no surrounding
+text, which is the input a formula recognizer is designed for.
+
+\begin{table}[t]
+  \caption{Critical-free readings on MathWriting by what the expression contains. The
+  first three groups can overlap, because one expression can have both a fraction and
+  a power.}
+  \label{tab:mathwriting}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcc}
+    \toprule
+    Expression has & EasyOCR & Pix2Text \\
+    \midrule
+    A fraction     & 0/132 (0\%) & 55/132 (42\%) \\
+    A power        & 0/145 (0\%) & 63/145 (43\%) \\
+    A root         & 0/29 (0\%)  & 17/29 (59\%) \\
+    None of these  & 7/75 (9\%)  & 40/75 (53\%) \\
+    \midrule
+    All            & 7/300 (2\%) & 142/300 (47\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\cref{tab:mathwriting} splits the MathWriting results by what is in the expression.
+EasyOCR did not produce a critical-free reading for any expression containing a fraction, power or root. All 7 of its
+critical-free readings were expressions without them. Pix2Text produced correct readings in every
+group, and performed slightly worse on fractions and powers than on expressions without any of
+these. Expression length showed no simple relationship with accuracy. Pix2Text got 17 of 39 right for expressions of up
+to 10 characters, 94 of 181 for 11 to 20 characters, and 31 of 80 for longer ones. Of its
+158 failed readings, 61 had only one critical error, indicating that some were near misses.
+
+\subsection{Error analysis}
+
+\begin{table*}[t]
+  \caption{Real misreads from typeset images and from photos of a screen or a
+  printed page. The CER is for the whole problem. The last column says if
+  Phi-4-mini's answer changed.}
+  \label{tab:examples}
+  \centering
+  \small
+  \begin{tabular}{lllllc}
+    \toprule
+    Tool & Image & Correct text & What the tool read & CER & Answer changed \\
+    \midrule
+    EasyOCR  & Photo of print   & \$2000 & S2000 & 0.8\% & No \\
+    EasyOCR  & Typeset, sharp   & less than 200$\pi$ & less than 2007 & 2.2\% & Yes \\
+    EasyOCR  & Photo of print   & $x^2$ that has $5 - 4i$ & x2 that has 5 4i & 4.5\% & Yes \\
+    Pix2Text & Photo of print   & \$2000 & \$200 & 2.1\% & Yes \\
+    Pix2Text & Photo of screen  & 5\% of the & 596 of the & 0.8\% & Yes \\
+    Pix2Text & Photo of screen  & dinner \& salad plate & dinner 8 salad plate & 0.7\% & Yes \\
+    Pix2Text & Photo of print   & $-9x^2 - 3x + 2$ & $-9x^2$ 3x + 2 & 4.0\% & Yes \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\cref{tab:examples} shows illustrative errors. The two tools exhibit distinct failure modes.
+
+\textbf{EasyOCR drops symbols.} On typeset images and on screen and print photos,
+it had a critical error in 15 of its 80 word-problem readings. In 14 of those 15,
+the only problem was reading ``\$'' as the letter ``S''. Most of them (9 of 14) were
+on blurred images. On math-symbol problems it drops minus signs, roots and powers,
+and breaks fractions into separate lines, so the mathematical structure is lost.
+
+\textbf{Pix2Text makes fewer errors, but they are harder to spot.} On the same 80
+images it had 8 readings with a critical error. Three were only a missing ``\$''.
+Three were the same problem, where it read ``\&'' as ``8''. The other two were ``5\%''
+read as ``596'' and ``\$2000'' read as ``\$200''. These errors are hard to catch because the output
+still looks like a normal, well-formed problem.
+
+\textbf{Both tools fail on $\pi$.} On the one problem with $\pi$, both tools got it
+wrong in all four typeset, screen and print images. EasyOCR always read ``200$\pi$''
+as ``2007''. Pix2Text read the $\pi$ as a T or a similar character.
+
+\begin{table}[t]
+  \caption{Critical errors by type. ``Typed'' is the 120 typeset, screen and print
+  images. ``Hand'' is the 30 handwriting photos.}
+  \label{tab:types}
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{EasyOCR} & \multicolumn{2}{c}{Pix2Text} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Error type & Typed & Hand & Typed & Hand \\
+    \midrule
+    Number               & 46 & 82 & 12 & 63 \\
+    Decimal              & 0  & 0  & 0  & 1  \\
+    Sign or operator     & 77 & 38 & 4  & 26 \\
+    Fraction or exponent & 66 & 28 & 2  & 31 \\
+    Unit or currency     & 32 & 23 & 5  & 25 \\
+    \midrule
+    Total                & 221 & 171 & 23 & 146 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\cref{tab:types} reports the errors by type. On typed images, EasyOCR made 221 critical
+errors and Pix2Text made 23. The biggest differences are in signs (77 vs.\ 4) and in
+fractions and exponents (66 vs.\ 2). On handwriting the two totals are close. Decimal
+errors were rare.
+
+\subsection{CER hides critical errors}
+
+\begin{table}[t]
+  \caption{CER next to the share of images with at least one critical error. A lower
+  number is better for both.}
+  \label{tab:cer}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{EasyOCR} & \multicolumn{2}{c}{Pix2Text} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Images & CER & Critical & CER & Critical \\
+    \midrule
+    Typeset, sharp       & 3.6\%  & 40\%  & 1.2\%  & 10\% \\
+    Typeset, blurred     & 3.9\%  & 63\%  & 1.0\%  & 13\% \\
+    Photo of screen      & 5.5\%  & 37\%  & 1.3\%  & 20\% \\
+    Photo of print       & 3.5\%  & 43\%  & 2.2\%  & 20\% \\
+    Photo of handwriting & 35.7\% & 100\% & 59.0\% & 97\% \\
+    \midrule
+    MathWriting          & 78.3\% & 98\%  & 27.7\% & 53\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+CER substantially overstates the tools' accuracy relative to the critical-error count
+(\cref{tab:cer}). On sharp typeset images, EasyOCR had a CER of only 3.6\%, but 40\% of those images had at
+least one critical error. On photos of print its CER was 3.5\%, and 43\% had a
+critical error. Blur provides another example. It moved EasyOCR's CER only from 3.6\% to
+3.9\%, a negligible change, but the share of images with a critical error went from
+40\% to 63\%. The reason is that blur mostly turned ``\$'' into ``S'', which is one
+character each time.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{figures/cer_bins.pdf}
+  \caption{How often a reading has a critical error, by its CER. Both tools and all
+  five image types (300 readings). The labels give the counts.}
+  \label{fig:cer}
+\end{figure}
+
+\cref{fig:cer} shows this for single readings. If the CER is exactly 0, there is
+necessarily no critical error. But among readings with a CER between 2\% and 5\%, which
+would typically be considered good, 20 of 33 had a critical error. Even under 2\%, it was 15 of 82. Conversely, 5 readings with a CER over 30\% had no critical error. CER alone therefore cannot indicate whether the mathematical content is preserved, and H4 is
+supported.
+
+\subsection{Critical errors change the answer}
+\label{sec:answers}
+
+\begin{table}[t]
+  \caption{How often Phi-4-mini's answer changed (95\% interval in brackets).
+  ``Typed'' leaves out the handwriting photos.}
+  \label{tab:answers}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llcc}
+    \toprule
+    Images & Critical error? & Changed & Rate \\
+    \midrule
+    All   & Yes & 112/133 & 84\% (77--89) \\
+          & No  & 21/167  & 13\% (8--18)  \\
+    \midrule
+    Typed & Yes & 55/74   & 74\% (63--83) \\
+          & No  & 20/166  & 12\% (8--18) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\cref{tab:answers} shows how often Phi-4-mini's answer changed. With a critical
+error, the answer changed 84\% of the time. Without one, it changed 13\% of the time.
+The difference is 72 points (95\% bootstrap interval 61 to 81). Handwriting inflates this
+effect, since those readings are largely unintelligible. Without handwriting the rates
+are 74\% and 12\%, so the pattern holds. This indicates that critical errors substantially affect the app's output.
+
+\textbf{Not all critical errors are equal.} In 17 readings, the only mistake was one or
+more missing ``\$'' signs. The answer changed in just 2 of those 17. This is expected,
+since ``The bagel cost S4'' is still easy to understand. Incorrect numbers and missing mathematical
+symbols are far more consequential than a missing ``\$''.
+
+\textbf{Why do answers change without a critical error?} We examined all 21 cases. They
+come from only 8 of the 30 problems, and one problem about birthday candles makes up 6
+of them. In most of the 21, the text was almost perfect, with small differences like a
+colon instead of a period. Two had a CER of 0, and the only difference was that Pix2Text
+wrote some numbers as LaTeX. In most cases, therefore, the OCR output was essentially correct, and the change reflects the model's sensitivity to minor variations in the input. A few, however, are genuine misses by our scorer. In one
+problem, Pix2Text put the question before the equation and lost an ``$x$'', and our
+rules do not check for that.
+
+\subsection{Confidence can flag bad readings}
+\label{sec:confidence}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/confidence.pdf}
+  \caption{Lowest confidence in each reading. Each dot is one image. The dashed lines
+  are the cut-offs used in the app (0.58 for EasyOCR and 0.92 for Pix2Text). Readings to
+  the left of the line are flagged.}
+  \label{fig:confidence}
+\end{figure}
+
+Readings with a critical error usually had a lower confidence score
+(\cref{fig:confidence}). The AUC was 0.84 for EasyOCR (95\% interval 0.76--0.92) and 0.86
+for Pix2Text (0.76--0.95). However, part of this effect is driven by handwriting, which is almost always
+misread and has low confidence. Without handwriting, the AUC drops to 0.77 (0.63--0.88) for
+EasyOCR and 0.68 (0.47--0.87) for Pix2Text. The Pix2Text interval includes 0.5, so on
+typed images we cannot conclude that its confidence score is informative.
+
+Deploying this in the app requires a cut-off. We picked cut-offs that catch at least 80\% of
+the bad readings. For Pix2Text, flagging everything under 0.92 catches 39 of 48 bad
+readings, and also flags 23 of 102 good ones. For EasyOCR, flagging everything under 0.58
+catches 68 of 85 bad readings and 20 of 65 good ones. We picked these on the same images we
+tested on, so they would likely perform somewhat worse on unseen photos.
+
+\subsection{Energy and speed}
+
+\begin{table}[t]
+  \caption{Energy and time on the 90 photos (median of 3 rounds). The last row has the
+  95\% interval in brackets.}
+  \label{tab:energy}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcc}
+    \toprule
+    & EasyOCR & Pix2Text \\
+    \midrule
+    Time per photo             & 3.3 s  & 0.23 s \\
+    Energy per photo           & 37.7 J & 8.1 J \\
+    Critical-free photos       & 40\%   & 54\% \\
+    Energy per correct reading & 94 J (75--134) & 15 J (13--18) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We expected the math-aware tool to be slower and to use more energy, but H3 was not supported (\cref{tab:energy}). Pix2Text was about 14 times faster per photo
+and used less than a quarter of the energy. It also got more photos right, so the difference is
+larger still per correct reading: EasyOCR used 6.4 times as much energy as Pix2Text (95\%
+interval 4.8 to 9.1). These numbers are for one laptop, so the comparison between the tools
+matters more than the exact values.
+
+%======================================================================
+\section{Discussion}
+%======================================================================
+
+\begin{table}[t]
+  \caption{Our four hypotheses and what we found.}
+  \label{tab:hypotheses}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.36\columnwidth}>{\raggedright\arraybackslash}p{0.54\columnwidth}}
+    \toprule
+    Hypothesis & Result \\
+    \midrule
+    H1: Handwriting is hardest & Supported. 1 critical-free reading out of 60. \\
+    \addlinespace
+    H2: Pix2Text makes fewer critical errors & Supported on typeset images and
+      MathWriting. Not clear on our photos. \\
+    \addlinespace
+    H3: Pix2Text costs more time and energy & Not supported. It was faster and used
+      less energy. \\
+    \addlinespace
+    H4: CER overstates reading quality & Supported. 20 of 33 readings with a CER of 2--5\%
+      had a critical error. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\cref{tab:hypotheses} sums up what we found for each hypothesis.
+
+\textbf{Which tool should Lens use?} For our app, Pix2Text is the clear choice, though its lead
+on real photos was not statistically significant. It is the only one
+of the two that can read math notation, it handles blur better, and it is faster and uses
+less energy. EasyOCR is fine for plain word problems, but it is impractical to expect students to choose a
+tool for each photo.
+
+\textbf{Some errors could be corrected with simple rules.} Almost all of EasyOCR's errors on
+typed word problems were ``\$'' read as ``S''. A rule that changes ``S'' to ``\$'' when a number
+comes right after it would fix these. We have not added or tested this rule. The errors of
+Pix2Text, like ``596'' for ``5\%'', are harder to fix with a rule because the wrong text looks
+normal.
+
+\textbf{Students should verify the reading.} Even the better tool had a critical error in 1
+of 5 photos of a screen or a printed page, and flagging by confidence does not catch all of
+them. So the app should always show what it read before solving, and not only when the
+confidence is low. This matters most for numbers and signs.
+
+\textbf{Handwriting recognition is not yet reliable.} We would not recommend either tool for
+handwritten homework. The MathWriting results suggest that Pix2Text can handle some neat,
+short expressions, but not a full page of handwriting.
+
+\textbf{Recommendations for OCR evaluation.} CER should not be the only metric reported when the text
+contains numbers. Evaluations should count the errors that matter for the task, even with a simple script like
+ours, and should report results on easy and hard problems separately. If we had only used word problems, we
+would have said the two tools are close unless the image is blurred, and if we had only used math symbols, we
+would have concluded that EasyOCR is unsuitable.
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Small sample.} With 30 problems, the intervals are wide (up to about
+        $\pm$17 points). The differences on screen and print photos may be real, but we
+        would need more problems to show it. The split by problem type is even smaller,
+        with only 10 math-symbol problems.
+  \item \textbf{One writer and good conditions.} All our handwriting came from one person,
+        and the print and handwriting photos were taken with one phone in good light.
+        Other writers, darker rooms or tilted photos could give different results.
+  \item \textbf{Only two OCR tools.} We did not test vision-language models or paid cloud
+        services, which may perform better.
+  \item \textbf{The scorer skips letters.} It only checks quantities, so it does not notice
+        a wrong variable name. If ``$1/q$'' is read as ``$1/z$'', that is not counted, even
+        though it can change the problem. Our critical-free rates may therefore be slightly overestimated.
+  \item \textbf{Changed does not mean wrong.} We checked if the model's answer changed, not
+        if it was correct. The model also makes its own errors. In the place-setting
+        problem from \cref{tab:examples}, the right answer is \$180. The model said \$540
+        from the correct text, and \$180 when ``\&'' was read as ``8''.
+  \item \textbf{Many tests.} We did not correct the $p$-values for running many tests, so
+        results close to 0.05 should be read with care.
+\end{itemize}
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+
+We tested how well two small OCR tools read math problems from images, using a count of
+critical errors instead of only CER. Handwriting was by far the most difficult, and neither tool
+could read ours. Pix2Text did better than EasyOCR on typeset images and on MathWriting,
+mostly because it can read math symbols. Contrary to our expectations, it was also faster and used
+less energy. CER overstated the quality of the readings: some readings with a CER under
+5\% still had an error that changed the math. These errors matter, because the model's answer
+changed for 84\% of the readings that had one.
+
+Future work will test more problems, more writers and more phones, so we can say
+more about real photos. We also plan to compare against vision-language models, add variable
+names to the scorer, and test with real students whether flagging lines helps them catch
+mistakes before the problem is solved.
+
+\section*{Software and Data}
+
+Our code, problems, images and results are at
+\url{https://github.com/parthj100/AR_Flashcard_Tutor}. \cref{app:work} lists who
+wrote each part of the code. GSM8K and MATH are MIT licensed.
+MathWriting is CC BY-NC-SA 4.0.
+
+\section*{Impact Statement}
+
+This work aims to make study apps more reliable by measuring when OCR misreads a math
+problem. A possible risk is that students trust an app's answer too much. Our results support
+showing the student what the app read so they can check it. All the handwriting in our photos
+is from a team member, and we removed the location and other metadata from every photo.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+%======================================================================
+\newpage
+\appendix
+\onecolumn
+\section{Division of Work}
+\label{app:work}
+%======================================================================
+
+\cref{tab:work} lists each part of our code, who wrote it and what it does. The
+number in brackets is the number of lines. Where a file has a test, ``+ test''
+means the test file is included in the count.
+
+\begin{table}[!ht]
+  \caption{Who wrote each part of the code (lines in brackets).}
+  \label{tab:work}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}
+                  >{\raggedright\arraybackslash}p{0.27\textwidth}
+                  >{\raggedright\arraybackslash}p{0.37\textwidth}}
+    \toprule
+    File & Who (lines) & What it does \\
+    \midrule
+    \multicolumn{3}{l}{\textit{OCR service}} \\
+    \path{OCR/engines.py} & Alexis (156) &
+      Runs EasyOCR and Pix2Text behind one interface so the app can switch between them \\
+    \path{OCR/ocr_serve.py} & Alexis, with edits by Parthkumar (144) &
+      The local OCR service (\texttt{/health}, \texttt{/ocr}) that the app and benchmarks call \\
+    \path{OCR/ocr_serve_pix2text.py} & Parthkumar (131) &
+      Separate Pix2Text service with the settings used in the photo pilot \\
+    \path{OCR/latex_plain.py} + test & Parthkumar (259) &
+      Converts Pix2Text's LaTeX to plain text so both tools are scored the same way \\
+    \path{OCR/line_order.py} + test & Parthkumar (143) &
+      Puts words and lines back in reading order \\
+    \midrule
+    \multicolumn{3}{l}{\textit{Benchmarks and analysis}} \\
+    \path{benchmarks/scoring.py} + test & Parthkumar, with edits by Alexis (444) &
+      The critical-error scorer (number, decimal, sign or operator, fraction or exponent,
+      unit or currency) \\
+    \path{benchmarks/score_ocr.py} & Parthkumar, with edits by Alexis (212) &
+      Scores each reading: CER, WER and critical errors \\
+    \path{benchmarks/run_ocr.py} + test & Parthkumar, with edits by Alexis (187) &
+      Sends each photo to the OCR service and records the readings \\
+    \path{benchmarks/agents.py} & Parthkumar (63) &
+      Shared code for talking to the OCR service and Ollama \\
+    \path{benchmarks/read_images.py} & Parthkumar, with edits by Alexis (77) &
+      Reads every image in the combined benchmark \\
+    \path{benchmarks/compare_conditions.py} + test & Parthkumar, with edits by Alexis (213) &
+      Compares the image types (typeset, blurred, screen, printed, handwritten) \\
+    \path{benchmarks/uncertainty.py} + test & Alexis, with edits by Parthkumar (476) &
+      95\% intervals (Wilson, Newcombe), exact McNemar tests, bootstrap over problems \\
+    \path{benchmarks/label_agreement.py} + test & Parthkumar, with edits by Alexis (291) &
+      Makes the hand-labeling sheets and computes agreement (Cohen's kappa) \\
+    \path{benchmarks/answer_test.py} + test & Parthkumar, with edits by Alexis (227) &
+      Tests whether a critical error changes Phi-4-mini's answer \\
+    \path{benchmarks/confidence_check.py} + test & Parthkumar, with edits by Alexis (124) &
+      Tests whether each tool's confidence flags bad readings (AUC) \\
+    \midrule
+    \multicolumn{3}{l}{\textit{Energy}} \\
+    \path{benchmarks/power.py} + test & Parthkumar, with edits by Alexis (234) &
+      Reads chip power from \texttt{powermetrics} and subtracts idle power \\
+    \path{benchmarks/ocr_eval/energy.py} & Alexis (166) &
+      Runs the energy-per-photo measurements \\
+    \path{benchmarks/ocr_eval/plots.py} & Alexis (73) &
+      Energy charts \\
+    \path{benchmarks/ocr_eval/fake_powermetrics.py} + \path{test_energy.py} & Parthkumar (63) &
+      Test helpers for the energy code \\
+    \midrule
+    \multicolumn{3}{l}{\textit{Data, app and report}} \\
+    \path{data/tools/} (7 files) & Parthkumar and Alexis (1,004) &
+      Picks the problems, builds the dataset, renders the typeset images, imports and
+      crops photos, draws the MathWriting images \\
+    \path{data/pilot/sheets.html}, \path{screen.html} & Parthkumar and Alexis (139) &
+      Typesets the problems for printing and for the screen photos \\
+    \path{web/} (14 files)$^{*}$ & Alexis and Parthkumar (2,393) &
+      The app: Scan page (photo $\rightarrow$ OCR $\rightarrow$ correct the text
+      $\rightarrow$ solve with Phi-4-mini) and Results page (tables, charts and every
+      image with each tool's reading) \\
+    \path{report/make_figures.py} & Parthkumar and Alexis (124) &
+      Makes the report's figures \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4pt}
+  \raggedright\footnotesize
+  $^{*}$Built with AI-assisted development tools (see the Lens App section).
+\end{table}
+
+\end{document}

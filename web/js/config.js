@@ -7,10 +7,8 @@ export const STUDY_MODEL = 'phi4-mini';              // the model in benchmarks/
 // The study's data, served from the repo root (see web/README.md).
 export const DATA_ROOT = new URL('../../data/', import.meta.url).href;
 
-// A line is flagged when its confidence is under the tool's cut-off. These are the
-// cut-offs that caught 80% of each tool's bad readings in benchmarks/confidence_check.py
-// (data/pilot/results/combined/confidence.md). They were picked on the study's own
-// images, so on new photos they catch a bit less.
+// Lines under the cut-off are flagged. These cut-offs caught 80% of the bad readings
+// in our test (data/pilot/results/combined/confidence.md).
 export const ENGINES = {
   pix2text: { label: 'Pix2Text', tool: 'pix2text+order', flagBelow: 0.9202, cutLabel: '0.92' },
   easyocr:  { label: 'EasyOCR',  tool: 'easyocr+order',  flagBelow: 0.5819, cutLabel: '0.58' },

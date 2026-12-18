@@ -2,7 +2,7 @@
 
 import { OCR_URL, OLLAMA_URL, PROMPT, SOLVE_OPTIONS } from './config.js';
 
-// --- OCR (OCR/ocr_serve.py) ---------------------------------------------------
+// OCR (OCR/ocr_serve.py)
 
 export async function ocrHealth() {
   const r = await fetch(`${OCR_URL}/health`);
@@ -27,7 +27,7 @@ export async function ocrRead(dataUrl, model) {
   return r.json(); // { model, inference_ms, image_size, raw_text, plain_text, lines: [...] }
 }
 
-// --- Ollama ---------------------------------------------------------------------
+// Ollama
 
 export async function ollamaModels() {
   const r = await fetch(`${OLLAMA_URL}/api/tags`);

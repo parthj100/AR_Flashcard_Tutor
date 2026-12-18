@@ -1,24 +1,15 @@
 """
-OCR engines behind one interface.
+Runs EasyOCR and Pix2Text through the same interface.
 
-Each engine turns a PIL image into the same list of lines, so the OCR
-service (ocr_serve.py) and the evaluation scripts can call any model the
-same way and score them on identical images.
+    from engines import get_engine
+    eng = get_engine("pix2text")
+    lines = eng.read(pil_image)
 
-    from engines import get_engine, available_engines
-    eng   = get_engine("pix2text")      # loads on first use
-    lines = eng.read(pil_image)         # [{text, confidence, bbox, kind}, ...]
-
-Line format (shared by every engine):
-    text        str    what the model read. Math from Pix2Text is wrapped as
-                       $...$ (inline) or $$...$$ (display) LaTeX.
-    confidence  float  0-1. For Pix2Text, the lowest block score on the line,
-                       so one shaky block flags the whole line.
-    bbox        dict   {x1, y1, x2, y2} in image pixels
-    kind        str    "text", "math", or "mixed"
-
-Settings that affect results are recorded in `Engine.settings` and returned
-with every response, so each saved transcript says exactly how it was made.
+Each line is a dict:
+    text        what the tool read. Pix2Text wraps math in $...$ or $$...$$
+    confidence  0 to 1. For Pix2Text this is the lowest score on the line
+    bbox        {x1, y1, x2, y2} in pixels
+    kind        "text", "math" or "mixed"
 """
 
 from __future__ import annotations
@@ -118,16 +109,13 @@ class EasyOcrEngine(Engine):
 
 
 class Pix2TextEngine(Engine):
-    """Pix2Text text + formula OCR (math- and handwriting-aware).
+    """Pix2Text, which reads both text and formulas.
 
-    Runs on CPU: Pix2Text's formula detector crashes on Apple's MPS backend
-    (torchvision NMS shader), and CPU keeps it comparable with EasyOCR.
-    One exception: onnxruntime gives the text-region detector (cnstd
-    en_PP-OCRv3_det) Apple's CoreML on Macs. Forcing it onto the CPU changed
-    speed by about 1% (0.624 vs 0.632 s/image on 60 images, M2), so we leave it.
-    English only: with the default ('en', 'ch_sim') it misreads noise as
-    Chinese and its English confidences drop to ~0.5.
-    Spell checker off: we score raw OCR, separately from any cleanup.
+    Runs on the CPU because it crashes on Apple's GPU, and EasyOCR also uses the
+    CPU. On Macs one small part (the text detector) still uses CoreML, which only
+    changed the speed by about 1%.
+    English only, because with Chinese on it reads noise as Chinese.
+    The spell checker is off so we score what the tool really read.
     """
     name = "pix2text"
     package = "pix2text"

@@ -1,35 +1,20 @@
 """
-Import photos of sheets that hold both the printed problem and a handwritten
-copy of it, by cutting each photo into a printed image and a handwritten one.
+Cuts photos of our sheets into a printed image and a handwritten image. Each sheet
+has the printed problem with the handwritten copy under it.
 
-The December photo set was taken this way: the handwritten copy is written
-under the printed problem on the same page of sheets.pdf, and each page was
-photographed whole, footer included. The footer (shot number and ID, under
-the dashed line) says which problem a photo shows, so the order the photos
-were taken in does not matter, and it is cut away with everything else below
-the text, so OCR never sees it.
-
-Step 1, find the boxes (writes photos/sheet_crops.csv and photos/sheet_crops.jpg):
+1. Find the boxes:
 
   .venv/bin/python data/tools/split_sheet_photos.py --from ~/Downloads/sheets --propose
 
-  On each photo it finds the rows of ink on the page. The widest empty gap
-  is the space above the dashed line; the text above it is split again at
-  its own widest gap (printed above, handwriting below), and each block is
-  padded by 3% of the page. Open sheet_crops.jpg, fix any
-  box in the CSV by hand, and fill in shot and problem_id from each footer.
-  Boxes are fractions of the upright photo: x0, y0 (top left) to x1, y1.
+  Open photos/sheet_crops.jpg to check them, fix any in sheet_crops.csv, and fill
+  in the shot number and problem ID from the bottom of each sheet.
 
-Step 2, cut and import:
+2. Cut and save them:
 
   .venv/bin/python data/tools/split_sheet_photos.py --from ~/Downloads/sheets \\
       --device "iPhone 16 Pro" --lighting "room light" --angle overhead --writer ""
 
-Each box is cut from the full-size photo, then saved like import_photos.py
-does: upright, no metadata, long side 2048 px, as
-photos/printed/<id>_printed.jpg and photos/handwritten/<id>_handwritten.jpg.
-The manifest gets the setup and a note naming the source photo, and
-photos/contact_printed.jpg / contact_handwritten.jpg show the result.
+The bottom of the sheet is cut off so OCR doesn't read the ID.
 """
 
 from __future__ import annotations

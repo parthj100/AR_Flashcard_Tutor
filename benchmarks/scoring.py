@@ -1,48 +1,21 @@
 """
-Transcript scoring for the Fall 2026 OCR study.
+Scores an OCR reading against the correct text.
 
-Compares an OCR transcript (hypothesis) with its checked reference transcript
-and reports:
+CER and WER are the usual character and word error rates.
 
-  - CER: character edit distance / reference length
-  - WER: word edit distance / reference word count
-  - critical errors: changes to a quantity, labeled with one of the rubric's
-    categories (see CATEGORIES)
+Critical errors are changes to the math. We pull out the parts that matter from
+both texts, line them up in order, and count every difference:
 
-Standard library only, so it runs anywhere the OCR service runs.
+  numbers               3, 3.00, 1,000, .5, π
+  signs and operators   + - * = < > <= >= ± ≠ ≈ √ ∛
+  fractions, exponents  / and ^ next to a number
+  units and currency    $ % ° and short units after a number (kg, km, mph)
 
-How critical errors are found
------------------------------
-Both texts are reduced to a sequence of "quantity tokens", the only parts of a
-math problem where a misread can change the answer:
+Spelling, punctuation, capital letters and spacing never count. Hyphens in words
+like "half-hour" are not minus signs, and "t0" for "to" is a spelling mistake.
 
-  number            3, 3.00, 1,000, .5, π
-  sign / operator   + - * = < > <= >= ± ≠ ≈ √ ∛   (a "-" counts only before a number,
-                    so "half-hour" and "5-year-old" are hyphens, not minus signs)
-  fraction/exponent "/" next to a number, "^", and the numbers they bind
-  unit / currency   $ € £ ¥ ¢ % °, and unit abbreviations (kg, km, mph, ...)
-                    that directly follow a number. Full unit words such as
-                    "minutes" are not tokens, so misspelling them is not critical.
-
-Before that, a 0 or 1 inside a word is undone when it is only a misread letter:
-"t0" counts as "to", and "a1l" as "all", but only if the correct text has that
-word. So it is a spelling slip, while "1andq" for "1 and q" keeps its 1.
-
-The two token sequences are aligned in order with edit distance, so text that
-comes out scrambled is caught. Every substitution,
-deletion or insertion in that alignment is one critical error. Everything
-else (spelling, punctuation, letter case, spacing) affects CER/WER but is
-never critical, matching the rubric: "Punctuation and spelling that do not
-change a quantity do not count."
-
-Normalization applied before tokenizing, so equivalent ways of writing the
-same quantity are not errors:
-  x^2 and x² are the same; 3½ is 3 1/2; 1,000 is 1000; the Unicode minus,
-  en dash, times and divide signs map to - * /; "3 x 4" is 3 * 4.
-
-These rules are an automatic first pass. The rubric locked on October 28 is
-the authority: compare a sample of these labels with your hand labels and
-report the agreement before relying on them.
+Different ways of writing the same thing are treated as equal, such as x^2 and
+x², 3½ and 3 1/2, or 1,000 and 1000.
 """
 
 from __future__ import annotations
@@ -51,7 +24,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-# --- Categories ---------------------------------------------------------------
+# Categories
 
 NUMBER = "number"
 DECIMAL = "decimal"
@@ -61,11 +34,9 @@ UNIT_CURRENCY = "unit_currency"
 
 CATEGORIES = (NUMBER, DECIMAL, SIGN_OPERATOR, FRACTION_EXPONENT, UNIT_CURRENCY)
 
-# Unit symbols written as letters. They count only when they directly follow a
-# number ("5 kg", "12km"). Full unit words (minutes, dollars) are left out on
-# purpose: "minuts" for "minutes" is a spelling error, which the rubric excludes.
-# "in" and "l" are left out because "put 3 in the bag" and 1/l confusions make
-# them too noisy.
+# Units only count right after a number ("5 kg", "12km"). Full words like
+# "minutes" are left out because a typo in them is just spelling. "in" and "l"
+# are left out because they get mixed up with the word "in" and the number 1.
 UNIT_WORDS = frozenset("""
     mm cm m km ft yd mi
     mg g kg lb lbs oz
@@ -76,7 +47,7 @@ UNIT_WORDS = frozenset("""
 
 CURRENCY_UNIT_SYMBOLS = "$€£¥¢%°"
 
-# --- Normalization -------------------------------------------------------------
+# Normalization
 
 _SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
 _SUPERSCRIPT_RUN = re.compile(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
@@ -119,7 +90,7 @@ def normalize_math(text: str) -> str:
     return text
 
 
-# --- Edit distance ---------------------------------------------------------------
+# Edit distance
 
 def levenshtein(a, b) -> int:
     """Edit distance between two sequences (strings or lists)."""
@@ -154,7 +125,7 @@ def _rate(edits: int, ref_len: int, hyp_len: int) -> float:
     return edits / ref_len
 
 
-# --- Quantity tokens -------------------------------------------------------------
+# Quantity tokens
 
 @dataclass(frozen=True)
 class Token:
@@ -228,7 +199,7 @@ def quantity_tokens(text: str) -> list[Token]:
     return tokens
 
 
-# --- Letter slips -----------------------------------------------------------------
+# Letter slips
 
 _RUN = re.compile(r"[A-Za-z0-9]+")
 
@@ -251,7 +222,7 @@ def undo_letter_slips(reference: str, hypothesis: str) -> str:
     return _RUN.sub(fix, hypothesis or "")
 
 
-# --- Critical errors ----------------------------------------------------------------
+# Critical errors
 
 @dataclass(frozen=True)
 class CriticalError:
@@ -323,7 +294,7 @@ def critical_errors(reference: str, hypothesis: str) -> list[CriticalError]:
     return errors
 
 
-# --- One transcript ---------------------------------------------------------------------
+# One transcript
 
 @dataclass
 class TranscriptScore:

@@ -1,33 +1,15 @@
 """
-Score OCR transcripts against reference transcripts.
+Score OCR output against the correct text.
 
-Inputs
-------
---refs   CSV or JSONL, one row per problem:
-           problem_id, reference
---preds  CSV or JSONL, one row per OCR run on one image:
-           image_id, problem_id, model, condition, hypothesis
-         condition is printed | handwritten | screen | synthetic
-         | rendered | rendered_blur (typeset, sharp or blurred).
-         Optional columns used when present:
-           split      dev | test   (test rows are skipped unless --include-test)
-           energy_j   joules for this image (idle power already subtracted)
-           latency_ms
-         Any other columns (device, lighting, angle, writer, ...) are copied
-         to the per-image output so you can slice by them later.
+From our first test in November; compare_conditions.py replaced it.
 
-Outputs (in --out-dir, default benchmarks/results/)
--------
-  scores_<timestamp>.csv          one row per image: CER, WER, critical errors
-  scores_<timestamp>_summary.csv  one row per model x condition
-  scores_<timestamp>_summary.md   the same, readable
-
-Synthetic and typeset images are never pooled with real photos. Each summary has a
-"real (all)" row per model that pools printed, handwritten and screen only.
-
-Run:
-  python benchmarks/score_ocr.py --refs data/references.csv --preds data/ocr_easyocr.csv
   python benchmarks/score_ocr.py --refs data/references.csv --preds data/ocr_easyocr.csv data/ocr_pix2text.csv
+
+--refs needs problem_id and reference. --preds needs image_id, problem_id,
+model, condition and hypothesis.
+
+Writes one row per image and a summary to benchmarks/results/. Synthetic and
+typeset images are not mixed in with the real photos.
 """
 
 from __future__ import annotations
@@ -50,7 +32,7 @@ REAL_ALL = "real (all)"
 REQUIRED_PRED_COLS = ("image_id", "problem_id", "model", "condition", "hypothesis")
 
 
-# --- Loading --------------------------------------------------------------------
+# Loading
 
 def load_rows(path: Path) -> list[dict]:
     if path.suffix.lower() == ".jsonl":
@@ -104,7 +86,7 @@ def load_preds(path: Path, refs: dict[str, str], include_test: bool) -> list[dic
     return out
 
 
-# --- Scoring ----------------------------------------------------------------------
+# Scoring
 
 def score_rows(preds: list[dict], refs: dict[str, str]) -> list[dict]:
     scored = []
@@ -183,7 +165,7 @@ def group_summaries(scored: list[dict]) -> list[dict]:
     return summaries
 
 
-# --- Output -------------------------------------------------------------------------
+# Output
 
 def write_csv(path: Path, rows: list[dict]) -> None:
     fields: list[str] = []

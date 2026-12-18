@@ -1,33 +1,17 @@
 """
-Pix2Text OCR endpoint for the Lens study: the math- and handwriting-aware
-model compared against EasyOCR (OCR/ocr_serve.py).
+Older service that only runs Pix2Text. We used it for the first test in
+November (data/pilot/results/ocr_pix2text.csv). The app uses ocr_serve.py.
 
-The app uses Pix2Text through ocr_serve.py. This separate service is kept
-because the photo pilot (data/pilot/results/ocr_pix2text.csv) was run with
-it, and its settings differ from engines.py (spell checker on, default image
-size). benchmarks/run_ocr.py works with either:
+  GET  /health
+  POST /ocr     {image, conf}
 
-  GET  /health  — model, version and settings
-  POST /ocr     — { image, conf? } -> { image_size, inference_ms, raw_text, raw_output, lines }
+Settings (environment variables):
+  LENS_P2T_PORT     port, default 8767
+  LENS_P2T_DEVICE   cpu or mps, default cpu
+  LENS_P2T_SPELL    1 to use Pix2Text's spell checker (default)
+  LENS_OCR_CONF     lowest confidence to keep, default 0
 
-Pix2Text finds formulas in the image and returns them as LaTeX, and reads
-the rest as plain text. The response gives both:
-  raw_output  Pix2Text's own format: text with formulas in $...$ (embedded)
-              or $$...$$ (on their own line)
-  raw_text    the same with every formula converted to plain text
-              (OCR/latex_plain.py); this is what gets scored
-
-Settings (environment variables), reported by /health so runs can be locked:
-  LENS_P2T_PORT     default 8767
-  LENS_P2T_DEVICE   default cpu (EasyOCR also runs on the CPU); or mps
-  LENS_P2T_SPELL    default 1: keep Pix2Text's built-in English spell checker
-  LENS_OCR_CONF     default 0.0: minimum box confidence to keep
-
-Run:
-  .venv/bin/python OCR/ocr_serve_pix2text.py
-
-Note: Pix2Text 1.1.7 needs rapidocr 3.9.x (pinned in OCR/requirements.txt);
-rapidocr 3.10 renamed a function its dependency cnstd imports.
+Run: .venv/bin/python OCR/ocr_serve_pix2text.py
 """
 
 from __future__ import annotations
@@ -49,7 +33,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from latex_plain import latex_to_plain  # noqa: E402
 
-# --- Config ---------------------------------------------------------------
+# Config
 
 PORT = int(os.environ.get("LENS_P2T_PORT", "8767"))
 DEVICE = os.environ.get("LENS_P2T_DEVICE", "cpu")
@@ -59,7 +43,7 @@ OCR_CONF = float(os.environ.get("LENS_OCR_CONF", "0.0"))
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ocr-pix2text")
 
-# --- App ------------------------------------------------------------------
+# App
 
 app = FastAPI(title="Lens OCR server (Pix2Text)", version="0.1.0")
 app.add_middleware(
@@ -70,7 +54,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- Load Pix2Text ----------------------------------------------------------
+# Load Pix2Text
 
 log.info("Loading Pix2Text (device=%s, spell checker=%s)…", DEVICE, SPELL)
 from pix2text import TextFormulaOCR  # noqa: E402
@@ -85,7 +69,7 @@ reader = TextFormulaOCR.from_config(
 log.info("Pix2Text %s ready", P2T_VERSION)
 
 
-# --- Schema ---------------------------------------------------------------
+# Schema
 
 class OcrRequest(BaseModel):
     image: str = Field(..., description="data URL or raw base64 JPEG/PNG")
@@ -109,7 +93,7 @@ class OcrResponse(BaseModel):
     lines: List[OcrLine]
 
 
-# --- Helpers --------------------------------------------------------------
+# Helpers
 
 def decode_b64_image(s: str) -> Image.Image:
     b64 = s.split(",", 1)[1] if s.startswith("data:") else s
@@ -124,7 +108,7 @@ def join_lines(boxes: list[OcrLine], field: str) -> str:
     return "\n".join(" ".join(p for p in parts if p) for _, parts in sorted(lines.items()))
 
 
-# --- Routes ---------------------------------------------------------------
+# Routes
 
 @app.get("/health")
 def health():

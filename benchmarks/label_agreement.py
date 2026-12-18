@@ -1,41 +1,23 @@
 """
-Check the automatic critical-error scorer against people.
+Compares our scorer with labels we made by hand.
 
-The scorer in scoring.py decides by rule whether an OCR transcript changed a
-number, decimal point, sign/operator, fraction/exponent or unit/currency.
-Before relying on it, two people label a sample by hand and we measure how
-often the scorer and the people agree.
-
-Step 1: make the labeling sheets (the scorer's answers are kept in a
-separate key file so they cannot influence the labelers):
+1. Make the sheets. key.csv has the scorer's answers, so don't open it first.
 
   python benchmarks/label_agreement.py make --refs data/pilot/references.csv \\
       --preds data/pilot/results/ocr_easyocr_order.csv data/pilot/results/ocr_pix2text.csv \\
       --out-dir data/pilot/labels --n 40
 
-  This writes  labels_A.csv, labels_B.csv   one per person, same items, blank answers
-               key.csv                      the scorer's answers. Do not open before labeling
-               LABELING.md                  the instructions
+2. Each person fills in their own sheet.
 
-Step 2: each person fills in their own sheet without looking at the other.
+3. Score them:
 
-If the scoring rules change before anyone looks at the answers, refresh the key
-(the sheets are not touched):
+  python benchmarks/label_agreement.py score --dir data/pilot/labels \\
+      --names "Parthkumar Joshi" "Alexis Juarez Gomez"
 
-  python benchmarks/label_agreement.py rekey --dir data/pilot/labels
+If the scoring rules change, "rekey" updates key.csv and leaves the sheets alone.
 
-Step 3: score the agreement:
-
-  python benchmarks/label_agreement.py score --dir data/pilot/labels
-
-Agreement is reported two ways:
-  - percent agreement: share of items where both gave the same answer
-  - Cohen's kappa: agreement after removing what chance alone would give.
-    1 is perfect, 0 is chance. Above about 0.8 is usually called strong.
-
-The sample is picked with a fixed seed, spread evenly over model x condition,
-and half of it (when possible) from transcripts the scorer flagged, so both
-answers are well represented.
+The report gives percent agreement and Cohen's kappa, which takes out the
+agreement you would get by chance. About half of the sample has errors.
 """
 
 from __future__ import annotations
@@ -180,13 +162,15 @@ def _answers(path: Path) -> dict[str, dict[str, str]]:
 
 def cmd_score(args) -> int:
     sets = {"scorer": _answers(args.dir / "key.csv")}
+    names = dict(zip(("A", "B"), args.names or ()))
     for who in ("A", "B"):
         p = args.dir / f"labels_{who}.csv"
         if p.exists():
             got = _answers(p)
+            label = f"labeler {who}" + (f" ({names[who]})" if who in names else "")
             if got:
-                sets[f"labeler {who}"] = got
-            print(f"labeler {who}: {len(got)} of {len(sets['scorer'])} items labeled")
+                sets[label] = got
+            print(f"{label}: {len(got)} of {len(sets['scorer'])} items labeled")
     if len(sets) < 2:
         sys.exit("error: no filled-in labels yet. Type y or n in the critical_error column of each sheet.")
 
@@ -227,6 +211,8 @@ def main(argv=None) -> int:
     rk.set_defaults(fn=cmd_rekey)
     sc = sub.add_parser("score", help="compare filled-in sheets with the scorer")
     sc.add_argument("--dir", type=Path, required=True)
+    sc.add_argument("--names", nargs=2, metavar=("A", "B"),
+                    help="who filled in sheet A and sheet B, shown in the report")
     sc.set_defaults(fn=cmd_score)
     args = ap.parse_args(argv)
     return args.fn(args)

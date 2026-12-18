@@ -1,31 +1,14 @@
 """
-Measure how much energy each OCR request uses on an Apple Silicon Mac.
+Measures the energy of one OCR request on a Mac with an Apple chip.
 
-macOS ships a tool called powermetrics that reports the chip's power draw
-(CPU + GPU + neural engine) several times a second. It needs administrator
-rights, so before a run with --energy type this once in the same terminal:
+powermetrics reports the chip's power every 100 ms. We measure the idle power
+first, then:
 
-  sudo -v
+  energy = power x time, added up over the request
+  energy above idle = energy - idle power x time
 
-How the number is made
-----------------------
-1. powermetrics prints a power reading (milliwatts) every `interval_ms`.
-   Each reading is the average power over the time since the last one.
-2. Before any OCR, the Mac is left alone for a few seconds. The average
-   power over that time is the idle power: what the Mac uses doing nothing.
-3. For one OCR request running from t0 to t1:
-       energy = sum(power of each reading x how long it overlaps t0..t1)
-       energy above idle = energy - idle power x (t1 - t0)
-   Energy is in joules (1 joule = 1 watt for 1 second).
-
-What it does and does not cover
--------------------------------
-- Covers the chip only: CPU, GPU and neural engine. Not the screen, memory,
-  storage or Wi-Fi.
-- It is the whole chip, not one program, so close other apps first.
-- Readings are 100 ms apart by default, so a request shorter than that is
-  measured with only one or two readings. Averages over many images are
-  more reliable than any single image's number.
+This is the whole chip, so close other apps. Very short requests only get one or
+two readings, so use averages. Run `sudo -v` first.
 """
 
 from __future__ import annotations

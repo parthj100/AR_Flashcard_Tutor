@@ -1,19 +1,9 @@
 """
-Typeset the kit's problems as clean images, so a typeset image and a real
-photo of the SAME problem can be compared.
+Makes the typeset images by taking screenshots of screen.html, the same page we
+photographed on the screen.
 
-Uses the kit's own screen page (screen.html), the page that was photographed
-for the screen photos, so the wording, font and math layout match and the
-capture is what changes.
-
-Writes, next to problems.jsonl:
-  photos/rendered/<id>.png        sharp, as on the screen
-  photos/rendered_blur/<id>.png   the same image, Gaussian-blurred (radius 2)
-
-and adds a manifest.csv row for each (condition rendered or rendered_blur), so
-every script that reads the manifest can use them.
-
-These are typeset from the problem text, not made by an AI image model.
+  photos/rendered/       sharp
+  photos/rendered_blur/  the same image, blurred (radius 2)
 
 Run:
   .venv/bin/python data/tools/render_typeset.py

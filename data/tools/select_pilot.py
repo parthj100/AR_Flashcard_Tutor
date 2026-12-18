@@ -1,27 +1,16 @@
 """
-Select the pilot problems: 20 from GSM8K and 10 notation-heavy ones from MATH.
+Picks the 30 problems: 20 from GSM8K and 10 from MATH. The seed is fixed, so it
+always picks the same ones.
 
-Selection is deterministic (fixed seed), so running this again on the same
-source files gives the same problems. Each problem keeps its source row so
-it can be traced back to the original dataset.
+GSM8K (25-60 words): 5 money, 4 decimals, 4 percent, 3 fractions, 4 plain numbers
+MATH (levels 1-3, short, no diagrams): 3 fractions, 2 exponents, 2 square roots,
+1 pi, 2 inequalities
 
-GSM8K (MIT): test split, 25-60 words, spread over the quantity types our
-rubric cares about:
-  money ($) 5 · decimals 4 · percent 4 · fractions 3 · plain numbers 4
-MATH (MIT): test split, Levels 1-3, Prealgebra / Algebra / Intermediate
-Algebra / Number Theory, short (<= 200 characters), no diagrams, spread over
-the special characters our professor flagged:
-  fractions 3 · exponents 2 · square roots 2 · pi 1 · inequalities 2
+Writes problems.jsonl and references.csv.
 
-Outputs (in --out, default data/pilot/):
-  problems.jsonl   one problem per line: id, source, row, bucket, license,
-                   text (as shown on the sheet; LaTeX kept for MATH),
-                   reference (plain text in benchmarks/REFERENCE_STYLE.md style)
-  references.csv   problem_id, reference  (what score_ocr.py reads)
-
-Source files (download once; both MIT):
-  GSM8K: https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl
-  MATH:  https://huggingface.co/api/datasets/EleutherAI/hendrycks_math/parquet/<subject>/test/0.parquet
+Download these first:
+  https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl
+  https://huggingface.co/api/datasets/EleutherAI/hendrycks_math/parquet/<subject>/test/0.parquet
 
 Run:
   .venv/bin/python data/tools/select_pilot.py --gsm8k test.jsonl --math-dir <folder with math_<subject>.parquet>

@@ -1,29 +1,19 @@
 """
-Energy per image for each OCR model, measured with macOS powermetrics (Apple silicon).
+Measures the energy each OCR tool uses per image (Macs with an Apple chip only).
 
-    # the pilot photos (data/pilot/manifest.csv, from the critical-error-benchmark branch)
-    .venv/bin/python benchmarks/ocr_eval/energy.py --manifest data/pilot/manifest.csv \
+    .venv/bin/python benchmarks/ocr_eval/energy.py --manifest data/pilot/manifest.csv \\
         --types printed screen handwritten --out benchmarks/results/energy_pilot.json
 
-Asks for your password once (powermetrics needs sudo) and keeps sudo alive
-for the whole run. Before starting: plug in the charger, close other apps,
-turn off Wi-Fi sync / backups, and don't touch the Mac while it runs
-(about 1 hour for 73 phone photos x 2 models x 3 rounds).
+Needs your password for powermetrics. Plug in the charger, close other apps and
+don't use the Mac while it runs.
 
-Method, per model, per round:
-  1. load + warm up the model (untimed, not measured)
-  2. idle baseline: sample power for --idle seconds doing nothing     -> P_idle (W)
-  3. workload: sample power while the model reads every image
-       E_total = sum over samples of  P_i x dt_i        (each sample's own length)
-       E_ocr   = E_total - P_idle x (sum of dt_i)       energy above idle
-  energy per image (J) = E_ocr / images
-Rounds alternate the models (A, B, A, B, ...) so heat and background
-activity hit both equally; we report the median and range across rounds.
+For each tool, in each round:
+  1. load the tool and read one image (not measured)
+  2. measure the idle power
+  3. measure the power while it reads every image
+Energy per image = (total energy - idle power x time) / number of images.
 
-Power is powermetrics' "Combined Power (CPU + GPU + ANE)": the chip, not
-the screen, RAM or the rest of the Mac.
-
-Writes the --out JSON (plots.py draws a graph from every energy*.json).
+The tools take turns so heat affects both. Only the chip is measured.
 """
 
 from __future__ import annotations

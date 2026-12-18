@@ -1,25 +1,13 @@
 """
-Build the capture kit for a problem set (default: data/pilot/).
+Makes the pages we printed and photographed, from problems.jsonl:
 
-Reads problems.jsonl (from select_pilot.py) and writes, next to it:
-  sheets.html / sheets.pdf  one problem per page, for the printed condition and
-                            to copy from for the handwritten one
-  screen.html               one problem at a time on a monitor, for the screen
-                            condition (arrow keys / space to move)
-  synthetic/<id>_synthetic.jpg + synthetic/params.csv
-                            each problem rendered and degraded once (blur, low
-                            contrast, tilt, noise, JPEG artifacts), seeded per
-                            problem so it is reproducible
-  manifest.csv              one row per problem x condition; synthetic paths are
-                            filled in, photo paths are filled by import_photos.py
+  sheets.html, sheets.pdf  one problem per page
+  screen.html              one problem at a time on the screen
+  synthetic/               blurred and tilted test images
+  manifest.csv             one row per image
 
-The problem ID never appears inside the photographed area, because OCR would
-read its digits as extra numbers. Sheets put the shot number and ID below a
-fold line; the screen page shows them outside the problem card.
-
-MATH problems are typeset with KaTeX (loaded from cdnjs); GSM8K problems are
-shown as plain text so their dollar signs are not read as math.
-PDF and synthetic renders use headless Google Chrome.
+The problem ID is kept out of the photo so OCR doesn't read it. MATH problems are
+drawn with KaTeX. The PDF is made with Google Chrome.
 
 Run:
   .venv/bin/python data/tools/build_kit.py
@@ -158,9 +146,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 def chrome(args: list[str], profile: Path, output: Path, timeout: float = 60.0) -> None:
-    """Run headless Chrome until `output` is written. Headless Chrome sometimes
-    finishes writing but never exits, so wait for the file to stop growing and
-    then close Chrome ourselves."""
+    """Run Chrome until `output` is written. Chrome doesn't always close by itself,
+    so we wait for the file to stop growing and then close it."""
     output.unlink(missing_ok=True)
     proc = subprocess.Popen([CHROME, "--headless=new", "--disable-gpu", "--no-first-run",
                              "--no-default-browser-check", "--hide-scrollbars",

@@ -1,27 +1,16 @@
 """
-Does a critical error change the answer?
+Checks if a critical error changes phi4-mini's answer.
 
-The app hands OCR text to a local model (phi4-mini). This asks that model to
-solve each problem from the problem text as written, and again from every OCR
-reading of it, and compares the final answers. If critical errors are the ones
-that matter, readings with a critical error should change the answer much more
-often than readings without one.
+phi4-mini solves each problem from the correct text, then from every OCR
+reading, and we compare the final answers. It uses temperature 0 and seed 2026.
+The correct text is solved twice because the answer is not always the same, and
+a reading counts as unchanged if it matches either one.
 
-- Readings are given to the model as the app gets them: in reading order
-  (easyocr+order, pix2text+order), Pix2Text's formulas as LaTeX.
-- Same prompt and settings for every call: temperature 0, seed 2026.
-- The model ends with "ANSWER: ..."; two answers match if they are the same
-  number (18, 18.00 and $18 match, 1/9 and \\frac{1}{9} match), or else the
-  same text once spaces, $ and \\boxed are removed.
-- The problem text is solved twice. Even at temperature 0 the model does not
-  always repeat itself, so a reading's answer counts as unchanged if it matches
-  either answer to the problem text.
+Answers match if they are the same number (18, 18.00 and $18) or the same text.
 
-Reads   <kit>/problems.jsonl, <kit>/results/combined/readings.jsonl and scored.csv
-Writes  <kit>/results/combined/answers.jsonl  every answer (--resume keeps them)
-        <kit>/results/combined/answers.md     the tables
+Writes answers.jsonl and answers.md in <kit>/results/combined.
 
-Run (with Ollama running and phi4-mini pulled):
+Run (Ollama has to be running):
   .venv/bin/python benchmarks/answer_test.py
 """
 
@@ -49,7 +38,7 @@ PROMPT = ("Solve this math problem. Show brief working, then give the final answ
 OPTIONS = {"temperature": 0, "seed": 2026, "num_predict": 1024}
 
 
-# --- Answers ------------------------------------------------------------------------
+# Answers
 
 def extract_answer(reply: str) -> str:
     """The final answer in a reply: after the last "ANSWER:", else the last \\boxed{}."""
@@ -110,7 +99,7 @@ def same_answer(a: str, b: str) -> bool:
     return normalize(a) == normalize(b)
 
 
-# --- Model --------------------------------------------------------------------------
+# Model
 
 def ask(host: str, model: str, text: str) -> dict:
     body = {"model": model, "stream": False, "options": OPTIONS,
@@ -130,7 +119,7 @@ def model_digest(host: str, model: str) -> str:
     return next((m["digest"][:12] for m in tags if m["name"].split(":")[0] == model.split(":")[0]), "?")
 
 
-# --- Jobs and report ----------------------------------------------------------------
+# Jobs and report
 
 def jobs(kit: Path) -> list[dict]:
     """Everything to ask: the problem text twice, then every reading in reading order."""

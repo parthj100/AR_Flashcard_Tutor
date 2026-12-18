@@ -1,42 +1,54 @@
 # Lens
 
-Lens is a study app. A student takes a photo of a math problem, OCR reads it, and a local language model
-solves it.
+Lens is a study app. You take a photo of a math problem, OCR reads it, and a small language model running
+on your laptop solves it.
 
-**Our question:** how well can OCR read a math problem from a photo?
+For our project we tested how well OCR can read a math problem from a photo. We compared two free tools,
+EasyOCR and Pix2Text, on the same images. We counted critical errors, which are mistakes that change the
+math, like a wrong number or a missing minus sign.
 
-We tested two OCR tools on the same images: **EasyOCR** (general purpose) and **Pix2Text** (built for
-math). We count **critical errors**: misreads that change the math, such as a wrong number, sign,
-fraction, power or unit.
+The full write-up is in our [final paper](report/report.pdf).
+
+By Parthkumar Joshi and Alexis Juarez Gomez.
+
+## The app
+
+The app runs in the browser and has two pages:
+
+- Scan: upload a photo or take one with the camera, and pick Pix2Text, EasyOCR or both. The app shows the
+  text and highlights the lines to check. You fix any mistakes, and then phi4-mini solves the problem.
+- Results: charts of our results, and every photo and typeset image with what each tool read.
+
+The OCR tools and the model run on your computer, so the photo never leaves it.
 
 ## Results
 
-Share of images read with no critical errors. The range in brackets is the 95% interval. A p under 0.05
-means the difference between the tools is unlikely to be chance.
+Images read with no critical errors:
 
-| Images | EasyOCR | Pix2Text | p |
+| Images | EasyOCR | Pix2Text | p-value |
 |---|---|---|---|
-| Typeset, sharp (30) | 60% (42–75%) | 90% (74–97%) | 0.004 |
-| Typeset, blurred (30) | 37% (22–54%) | 87% (70–95%) | < 0.001 |
-| Photo of screen (30) | 63% (46–78%) | 80% (63–90%) | 0.267 |
-| Photo of print (30) | 57% (39–73%) | 80% (63–90%) | 0.065 |
-| Photo of handwriting (30) | 0% (0–11%) | 3% (1–17%) | 1.000 |
-| MathWriting handwriting, many writers (300) | 2% (1–5%) | 47% (42–53%) | < 0.001 |
+| Typeset, sharp | 18/30 (60%) | 27/30 (90%) | 0.004 |
+| Typeset, blurred | 11/30 (37%) | 26/30 (87%) | < 0.001 |
+| Photo of a screen | 19/30 (63%) | 24/30 (80%) | 0.267 |
+| Photo of a printed page | 17/30 (57%) | 24/30 (80%) | 0.065 |
+| Photo of our handwriting | 0/30 (0%) | 1/30 (3%) | 1.000 |
+| MathWriting handwriting | 7/300 (2%) | 142/300 (47%) | < 0.001 |
 
-- Pix2Text did better on every image type. The gap is clear on typeset images and on MathWriting, but not
-  on our photos of a screen or a printed page.
+- Pix2Text scored higher on every type of image, but the difference on our own photos is not significant.
 - Neither tool could read our handwriting.
-- A critical error usually changed phi4-mini's answer: 84% of the time, against 13% without one.
-- EasyOCR used 6.4 times as much energy as Pix2Text per correct reading (38 J against 8 J per photo).
-- A tool's own confidence score is lower on bad readings (AUC 0.84 for EasyOCR, 0.86 for Pix2Text), so
-  the app can flag lines for the student to check.
-- Our automatic scorer agreed with our hand labels on 38 of 40 readings.
+- When a reading had a critical error, phi4-mini's answer changed in 112 of 133 cases (84%). Without one it
+  changed in 21 of 167 (13%).
+- EasyOCR used 6.4 times as much energy as Pix2Text per correct reading.
 
-All numbers: [summary_ci.md](data/pilot/results/combined/summary_ci.md).
+The full tables, with 95% intervals, are here for
+[our 30 problems](data/pilot/results/combined/summary_ci.md) and for
+[MathWriting](data/mathwriting/results/combined/summary_ci.md).
 
-## Run the app
+## Running the app
 
-You need Python 3.12 and [Ollama](https://ollama.com/). One-time setup:
+You need Python 3.12 and [Ollama](https://ollama.com/).
+
+**macOS and Linux:**
 
 ```bash
 python3.12 -m venv .venv
@@ -44,21 +56,41 @@ python3.12 -m venv .venv
 ollama pull phi4-mini
 ```
 
-Then run each of these in its own terminal and open <http://localhost:5500>:
+**Windows (PowerShell):**
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -r OCR\requirements.txt
+ollama pull phi4-mini
+```
+
+Start these from the repo root, each in its own terminal.
+
+**macOS and Linux:**
 
 ```bash
 OLLAMA_ORIGINS='*' ollama serve
 .venv/bin/python OCR/ocr_serve.py
-python3 -m http.server 5500 --directory prototype
+python3 -m http.server 5500 --bind 127.0.0.1
 ```
 
-More help: [prototype/SETUP.md](prototype/SETUP.md). The new web app, with a Scan page and a Results page,
-is in [web/](web/README.md).
+**Windows (PowerShell).** Ollama starts by itself on Windows. Quit it first (right-click its icon in the
+taskbar, then Quit Ollama) so it restarts with the setting below:
 
-## Run the benchmarks and tests
+```powershell
+$env:OLLAMA_ORIGINS="*"; ollama serve
+.venv\Scripts\python OCR\ocr_serve.py
+py -m http.server 5500 --bind 127.0.0.1
+```
 
-- Accuracy, answer test and confidence check: [benchmarks/README.md](benchmarks/README.md)
-- Energy: [benchmarks/ocr_eval/README.md](benchmarks/ocr_eval/README.md)
+Then open <http://127.0.0.1:5500/web/>.
+
+On a Mac or Linux, if Ollama is already running, quit it before you run `ollama serve`. The OCR tools take a few
+seconds to load, and the top of the page shows when they are ready.
+
+## Running the tests
+
+**macOS and Linux:**
 
 ```bash
 .venv/bin/python -m unittest discover -s benchmarks -p "test_*.py"
@@ -67,27 +99,38 @@ is in [web/](web/README.md).
 .venv/bin/python -m unittest discover -s data/tools -p "test_*.py"
 ```
 
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\python -m unittest discover -s benchmarks -p "test_*.py"
+.venv\Scripts\python -m unittest discover -s benchmarks\ocr_eval -p "test_*.py"
+.venv\Scripts\python -m unittest discover -s OCR -p "test_*.py"
+.venv\Scripts\python -m unittest discover -s data\tools -p "test_*.py"
+```
+
+The energy measurement only works on Apple Silicon Macs.
+
 ## Folders
 
-| Folder | What it is |
-|---|---|
-| [web/](web/) | The new web app (Scan and Results) |
-| [prototype/](prototype/) | The Spring web app, with the OCR switch added |
-| [OCR/](OCR/) | The OCR service |
-| [benchmarks/](benchmarks/) | Scripts that run and score the OCR tools |
-| [data/pilot/](data/pilot/) | Our 30 problems, their images and the results |
-| [data/mathwriting/](data/mathwriting/) | MathWriting handwriting test (CC BY-NC-SA 4.0) |
-| [Research Updates/](Research%20Updates/) | Progress reports |
-| [archive/](archive/) | Spring 2026 work (YOLO, CLIP) |
+- [web](web/): the app
+- [OCR](OCR/): the service that runs EasyOCR and Pix2Text
+- [benchmarks](benchmarks/): scripts that run the tools and score them
+- [data](data/): the problems, images and results
+- [report](report/report.pdf): our final paper
+- [slides](slides/): our final presentation
+- [Appendix](Appendix/): all 150 images we tested in one place, and a [PDF](Appendix/Appendix.pdf) that shows them
+  by problem
+- [Research Updates](Research%20Updates/): our progress reports from Fall 2026
 
-Also: [LICENSES.md](LICENSES.md), [RELATED_WORK.md](RELATED_WORK.md), and from Spring 2026,
-[ALGORITHMS.md](ALGORITHMS.md) and [CARDS.md](CARDS.md).
+## Sources
 
-## References
+- [EasyOCR](https://github.com/JaidedAI/EasyOCR)
+- [Pix2Text](https://github.com/breezedeus/Pix2Text)
+- [Phi-4-mini](https://huggingface.co/microsoft/Phi-4-mini-instruct)
+- GSM8K: Cobbe et al., 2021, [arXiv:2110.14168](https://arxiv.org/abs/2110.14168)
+- MATH: Hendrycks et al., 2021, [arXiv:2103.03874](https://arxiv.org/abs/2103.03874)
+- MathWriting: Gervais et al., 2024, [arXiv:2404.10690](https://arxiv.org/abs/2404.10690)
 
-- JaidedAI. *EasyOCR*. [GitHub](https://github.com/JaidedAI/EasyOCR)
-- Breezedeus. *Pix2Text*. [GitHub](https://github.com/breezedeus/Pix2Text)
-- Microsoft. *Phi-4-mini*. [Hugging Face](https://huggingface.co/microsoft/Phi-4-mini-instruct)
-- Ollama. *Local LLM runtime*. [ollama.com](https://ollama.com/)
-- Cobbe, K., et al. (2021). *Training Verifiers to Solve Math Word Problems* (GSM8K). arXiv:2110.14168.
-- Hendrycks, D., et al. (2021). *Measuring Mathematical Problem Solving With the MATH Dataset*. arXiv:2103.03874.
+GSM8K and MATH are under the MIT license ([notice](data/pilot/LICENSE.txt)). MathWriting is under
+CC BY-NC-SA 4.0, so [that folder](data/mathwriting/README.md) can only be used non-commercially. See
+[LICENSES.md](LICENSES.md) for everything we used.
