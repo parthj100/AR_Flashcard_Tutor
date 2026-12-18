@@ -1,41 +1,20 @@
 """
-Add uncertainty to the combined benchmark: a 95% interval on every number and
-a paired test on every comparison.
-
-Reads   data/pilot/results/combined/scored.csv   (from compare_conditions.py)
-Writes  data/pilot/results/combined/summary_ci.md
-        benchmarks/figures/critical_free_ci.png
+Adds 95% intervals and p-values to the results.
 
 Run:
   .venv/bin/python benchmarks/uncertainty.py
   .venv/bin/python benchmarks/uncertainty.py --energy benchmarks/results/energy_pilot.json
-
-The MathWriting handwriting test (one image per expression) works the same way;
-its summary and graph go next to its own results:
   .venv/bin/python benchmarks/uncertainty.py --scored data/mathwriting/results/combined/scored.csv
 
-What is used where
-------------------
-- Critical-free rate (k of n images): Wilson 95% interval. Unlike the
-  textbook p ± 1.96·SE, it stays inside 0-100% and behaves at 0/13 or 30/30.
-- Comparisons on the same problems (model A vs model B, typeset vs photo):
-  exact McNemar test on the problems where only one side was critical-free,
-  plus Newcombe's (1998, method 10) 95% interval on the difference in rates.
-  The bootstrap is not used here: with few discordant problems it gives
-  intervals that are too narrow.
-- Character error rate and error counts: bootstrap 95% interval.
-- Energy per correct reading (with --energy): bootstrap over problems for the
-  critical-free rate, combined with a random measurement round each time.
+Writes summary_ci.md and the critical_free_ci.png graph.
 
-Every bootstrap resamples PROBLEMS, not images. One problem appears as up to
-five images (typeset, blurred, screen, print, handwriting), and those readings
-are not independent: an easy problem is easy in every form. Resampling images
-would make the intervals look narrower than they are.
+- Percent with no critical errors: Wilson interval
+- Comparing two tools or two image types: exact McNemar test, and Newcombe's
+  interval for the difference
+- CER, error counts and energy per correct reading: bootstrap
 
-p-values are not corrected for multiple comparisons; with this many tests,
-treat a single p just under 0.05 with care.
-
-Standard library only, apart from matplotlib for the graph.
+The bootstrap resamples problems instead of images, because the five images of
+one problem are related. The p-values are not corrected for multiple tests.
 """
 
 from __future__ import annotations
@@ -64,7 +43,7 @@ SEED = 2026
 Z = 1.959964  # 95%
 
 
-# --- Statistics ------------------------------------------------------------------
+# Statistics
 
 def wilson(k: int, n: int, z: float = Z) -> tuple[float, float]:
     """Wilson score interval for k successes out of n."""
@@ -78,10 +57,9 @@ def wilson(k: int, n: int, z: float = Z) -> tuple[float, float]:
 
 
 def mcnemar_exact(b: int, c: int) -> float:
-    """Two-sided exact McNemar p-value from the two discordant counts.
+    """Exact McNemar p-value (two-sided).
 
-    b = pairs where only the first side succeeded, c = only the second.
-    Under "no difference" each discordant pair is a fair coin flip.
+    b = pairs where only the first one was right, c = only the second.
     """
     n = b + c
     if n == 0:
@@ -93,10 +71,7 @@ def mcnemar_exact(b: int, c: int) -> float:
 def newcombe_paired(both: int, only_a: int, only_b: int, neither: int, z: float = Z) -> tuple[float, float]:
     """95% interval for p_a - p_b on paired yes/no data (Newcombe 1998, method 10).
 
-    Built from the two Wilson intervals and the correlation between the pairs.
-    Used instead of the bootstrap for paired differences: with only a few
-    discordant pairs (e.g. 4 vs 0) the bootstrap interval is too narrow and
-    can exclude 0 when the exact McNemar test says the difference could be chance.
+    The bootstrap interval is too narrow when only a few pairs differ.
     """
     n = both + only_a + only_b + neither
     if n == 0:
@@ -116,10 +91,9 @@ def newcombe_paired(both: int, only_a: int, only_b: int, neither: int, z: float 
 
 
 def bootstrap(ids, stat, reps: int = REPS, seed: int = SEED) -> tuple[float, float]:
-    """Percentile 95% interval of stat(resampled ids), resampling ids with replacement.
+    """95% bootstrap interval of stat(ids).
 
-    stat gets a list of ids (repeats allowed) and returns a number, or None
-    when the resample has nothing to measure; those resamples are skipped.
+    stat takes a list of ids and returns a number, or None to skip that sample.
     """
     ids = sorted(ids)
     rng = random.Random(seed)
@@ -136,7 +110,7 @@ def _quantile(sorted_vals, q):
     return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (i - lo)
 
 
-# --- Data --------------------------------------------------------------------------
+# Data
 
 def load(path: Path) -> list[dict]:
     with path.open(newline="", encoding="utf-8") as f:
@@ -158,7 +132,7 @@ def index(rows) -> dict:
     return out
 
 
-# --- Cells -------------------------------------------------------------------------
+# Cells
 
 def pct(x: float) -> str:
     return f"{x:.0%}"
@@ -215,14 +189,13 @@ def table(head, body) -> list[str]:
             *("| " + " | ".join(r) + " |" for r in body), ""]
 
 
-# --- Energy -------------------------------------------------------------------------
+# Energy
 
 def energy_per_correct(cells: dict, energy: dict, tools: dict, conditions=PHOTOS) -> list[str]:
     """Joules per critical-free reading, with a 95% interval.
 
-    tools maps the energy file's model name to the scored tool whose accuracy is
-    used, e.g. {"easyocr": "easyocr+order"} (reading order is applied after OCR,
-    so it adds no measurable energy).
+    tools matches the names in the energy file to the names in the scores,
+    e.g. {"easyocr": "easyocr+order"}.
     """
     rounds = {m: [r["joules_per_image"] for r in energy["runs"][m]] for m in tools}
     images = {m: [(c, i) for c in conditions for i in cells[(t, c)]] for m, t in tools.items()}
@@ -269,7 +242,7 @@ def energy_per_correct(cells: dict, energy: dict, tools: dict, conditions=PHOTOS
     return out
 
 
-# --- Report -------------------------------------------------------------------------
+# Report
 
 def summary(rows, energy: dict | None = None) -> str:
     cells = index(rows)
@@ -349,7 +322,7 @@ def summary(rows, energy: dict | None = None) -> str:
     return "\n".join(out)
 
 
-# --- Graph ---------------------------------------------------------------------------
+# Graph
 
 def figure(rows, out: Path, tools=("easyocr+order", "pix2text+order")) -> None:
     import matplotlib

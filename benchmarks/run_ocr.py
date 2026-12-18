@@ -1,36 +1,13 @@
 """
-Run one OCR service over every photo in a manifest and write the file that
-benchmarks/score_ocr.py reads.
+Sends every photo in a manifest to the OCR service. From our first test in
+November; read_images.py replaced it.
 
-Manifest (CSV): one row per photo
-  image_id, problem_id, condition, path
-  + optional split, device, lighting, angle, writer, ... (copied through)
-  path is relative to the manifest's folder.
-
-Images are sent one at a time, the way the app sends them. Before timing,
-one warm-up request loads the model; its time is reported separately and not
-counted in any row.
-
-Output (CSV): the manifest columns plus
-  model, model_version, hypothesis (plain text, scored),
-  raw_output (model's own format, e.g. LaTeX), inference_ms, latency_ms,
-  n_lines, mean_conf, error
-
-Run with the OCR service up (OCR/ocr_serve.py serves both tools):
   python benchmarks/run_ocr.py --manifest data/manifest.csv --model easyocr --out data/ocr_easyocr.csv
-  python benchmarks/run_ocr.py --manifest data/manifest.csv --model pix2text --out data/ocr_pix2text.csv
-  python benchmarks/score_ocr.py --refs data/references.csv --preds data/ocr_easyocr.csv data/ocr_pix2text.csv
+  python benchmarks/score_ocr.py --refs data/references.csv --preds data/ocr_easyocr.csv
 
---conf defaults to 0 so the model's low-confidence words are kept. Dropping
-them would turn uncertain reads into missing text and skew the comparison.
-Like score_ocr.py, rows with split=test are skipped unless --include-test.
-
-Energy (Apple Silicon Macs): add --energy to also record joules per image.
-Type `sudo -v` in the same terminal first; close other apps. This adds
-  energy_j        joules above idle (what score_ocr.py reports)
-  energy_total_j  joules including idle
-  power_w         average chip power during the request
-See benchmarks/power.py for how the number is made and what it leaves out.
+The manifest needs image_id, problem_id, condition and path. Rows with
+split=test are skipped unless you add --include-test. --energy also measures
+energy (see power.py; run `sudo -v` first).
 """
 
 from __future__ import annotations
@@ -51,11 +28,9 @@ REQUIRED = ("image_id", "problem_id", "condition", "path")
 
 
 def pick_model(health: dict, wanted: str | None) -> tuple[str | None, str, str]:
-    """(model to request, name to record, version) from a service's /health reply.
+    """Returns (model to ask for, name to save, version) from the /health reply.
 
-    ocr_serve.py runs several models and lists them under "models".
-    ocr_serve_pix2text.py runs one and names it under "model"; it takes no
-    model in the request, so the first value is None.
+    ocr_serve_pix2text.py only has one model, so the first value is None.
     """
     models = health.get("models")
     if models:

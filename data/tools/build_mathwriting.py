@@ -1,49 +1,21 @@
 """
-Build the MathWriting handwriting test: real handwritten math expressions,
-written by many people, drawn as images so the OCR tools can read them.
+Makes the MathWriting test images from the dataset's pen strokes.
 
-MathWriting [Gervais et al., 2024] stores each expression as pen strokes
-(InkML) with its LaTeX label. We use the human-written TEST split only.
-
-Download once (3.1 GB; only the test split is kept, about 100 MB):
+Download the test set first (the full file is 3.1 GB, about 100 MB is kept):
 
   mkdir -p data/mathwriting/raw
   curl -L https://storage.googleapis.com/mathwriting_data/mathwriting-2024.tgz \\
       | tar -xzf - -C data/mathwriting/raw 'mathwriting-2024/test/*'
 
-data/mathwriting/raw/ is git-ignored: the strokes are not redistributed.
-
-Which expressions
------------------
-From the test split, human-written ink only, we leave out:
-  - matrices and arrays (\\begin{...}): they cannot be written as one line
-  - expressions with nothing the critical-error scorer checks (no number,
-    sign, operator, fraction or power). On those, a tool could only fail by
-    adding something, so they would make both tools look better.
-Then --n expressions are drawn with a fixed seed (2026).
-
-The reference is the dataset's normalized LaTeX label converted with
-OCR/latex_plain.py, the same converter used on Pix2Text's output, so neither
-tool gains or loses points for notation alone.
-
-Drawing
--------
-Strokes are drawn black on white, scaled so the ink is 256 px tall (or
-narrower if it would be wider than 2048 px), with a 5 px pen and a 32 px
-margin. This is clean digital ink, not a photo of paper.
-
-Writes, in --out (default data/mathwriting):
-  images/<sample_id>.png
-  manifest.csv      condition "mathwriting", one row per image
-  references.csv    problem_id, reference
-  problems.jsonl    id, source, the original and normalized labels
-  selection.json    how the sample was drawn, and how many were left out
-
-Run:
+Then run:
   .venv/bin/python data/tools/build_mathwriting.py --n 300
 
-After a change to OCR/latex_plain.py, redo only the references (same sample, no strokes needed):
-  .venv/bin/python data/tools/build_mathwriting.py --refs-only
+We skip matrices, because they can't be written on one line, and expressions with
+no numbers or symbols to check. The rest are sampled with seed 2026. The labels
+are converted with OCR/latex_plain.py, the same as Pix2Text's output.
+
+If latex_plain.py changes, --refs-only updates references.csv and keeps the same
+images.
 """
 
 from __future__ import annotations
@@ -126,10 +98,7 @@ def write_references(out: Path, refs: list[dict]) -> None:
 
 
 def refs_only(out: Path) -> int:
-    """Redo references.csv from the labels in problems.jsonl, keeping the same sample.
-
-    For when OCR/latex_plain.py changes: the references must go through the same
-    converter as Pix2Text's output. Needs no strokes, and does not redraw the sample.
+    """Remake references.csv from problems.jsonl after latex_plain.py changes.
     """
     problems = [json.loads(l) for l in (out / "problems.jsonl").read_text("utf-8").splitlines() if l]
     with (out / "references.csv").open(newline="", encoding="utf-8") as fh:

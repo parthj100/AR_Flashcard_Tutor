@@ -1,26 +1,14 @@
 """
-Score the combined benchmark: the same problems typeset, photographed and
-handwritten, read by the same tools.
+Scores the saved readings for every image type.
 
-Critical errors are counted by benchmarks/scoring.py: numbers and symbols are
-compared in order, and "t0" for "to" is a spelling slip, not a wrong number.
+Each tool is scored twice: as it came out, and with the words put in reading
+order (OCR/line_order.py).
 
-Each tool is reported twice: as it comes, and put into reading order
-(OCR/line_order.py): EasyOCR's word boxes, and Pix2Text's pieces, which it
-sometimes groups into the wrong lines. The reordering is applied to the saved
-boxes, so it needs no extra OCR run. (Pix2Text readings saved before its
-pieces had their own box can only be reordered line by line.)
-
-Reads   <kit>/results/combined/readings.jsonl   (from read_images.py)
-Writes, in the same folder:
-  scored.csv   one row per image and tool
-  summary.md   the tables
+Reads readings.jsonl and writes scored.csv and summary.md, all in
+<kit>/results/combined.
 
 Run:
-  .venv/bin/python benchmarks/read_images.py
   .venv/bin/python benchmarks/compare_conditions.py
-
-The MathWriting handwriting test is scored the same way, from its own kit:
   .venv/bin/python benchmarks/compare_conditions.py --kit data/mathwriting
 """
 

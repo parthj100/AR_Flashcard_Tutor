@@ -1,10 +1,7 @@
 """
-Draw the energy graph from energy.py's results (PNG, 16:9-friendly).
+Draws the energy graph from benchmarks/results/energy*.json.
 
     .venv/bin/python benchmarks/ocr_eval/plots.py
-
-Draws one graph per benchmarks/results/energy*.json:
-    energy_pilot.json  -> energy_pilot.png   (the 90 photos in data/pilot)
 """
 
 from __future__ import annotations
@@ -19,7 +16,6 @@ import matplotlib.pyplot as plt                      # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Validated two-series palette (blue / orange: CVD ΔE 24.7, all checks pass)
 COLOR = {"easyocr": "#2a78d6", "pix2text": "#eb6834"}
 LABEL = {"easyocr": "EasyOCR", "pix2text": "Pix2Text"}
 SURFACE, INK, INK2, MUTED = "#fcfcfb", "#0b0b0b", "#52514e", "#898781"

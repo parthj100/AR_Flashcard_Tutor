@@ -6,30 +6,25 @@ import { esc, showTip, hideTip } from './ui.js';
 import { pct, fmtP } from './stats.js';
 
 const SERIES = ['easyocr', 'pix2text'];
-function measure(text, size = 11) {
-  // Close enough for placing a short label; Inter averages ~0.56em per character.
-  return text.length * size * 0.56;
-}
 
-// --- Rate per image type: dot with its 95% interval, one row per type -----------------
+// Rate per image type: dot with its 95% interval, one row per type
 
 export function rateChart(el, rows) {
-  const width = Math.max(560, el.clientWidth);
-  const labelW = Math.min(210, width * 0.3);
-  const pW = 96;
-  const x0 = labelW;
-  const x1 = width - pW - 12;
+  const width = el.clientWidth;
+  const narrow = width < 560; // phones: the label sits above its intervals
+  const x0 = narrow ? 14 : 190;
+  const x1 = width - (narrow ? 66 : 84);
   const top = 30;
-  const rowH = 58;
+  const rowH = narrow ? 72 : 58;
   const groupGap = 34;
   const sx = (v) => x0 + v * (x1 - x0);
 
   let y = top;
   const placed = rows.map((r, i) => {
     if (r.group && (i === 0 || rows[i - 1].group !== r.group)) y += groupGap;
-    const mid = y + rowH / 2;
+    const mid = y + rowH / 2 + (narrow ? 12 : 0);
     y += rowH;
-    return { ...r, mid, groupStart: r.group && (i === 0 || rows[i - 1].group !== r.group) };
+    return { ...r, mid, rowTop: y - rowH, groupStart: r.group && (i === 0 || rows[i - 1].group !== r.group) };
   });
   const height = y + 8;
 
@@ -39,32 +34,26 @@ export function rateChart(el, rows) {
     s += `<line class="grid" x1="${sx(t)}" x2="${sx(t)}" y1="${top - 4}" y2="${height - 8}" />`;
     s += `<text class="tick" x="${sx(t)}" y="${top - 12}" text-anchor="middle">${t * 100}%</text>`;
   }
-  s += `<text class="tick head" x="${x1 + 30}" y="${top - 12}">Paired p</text>`;
+  s += `<text class="tick head" x="${width}" y="${top - 12}" text-anchor="end">p-value</text>`;
 
   placed.forEach((r, i) => {
     if (r.groupStart) {
-      s += `<text class="group-label" x="0" y="${r.mid - rowH / 2 - 12}">${esc(r.group)}</text>`;
-      s += `<line class="rule strong" x1="0" x2="${width}" y1="${r.mid - rowH / 2 - 4}" y2="${r.mid - rowH / 2 - 4}" />`;
+      s += `<text class="group-label" x="0" y="${r.rowTop - 12}">${esc(r.group)}</text>`;
+      s += `<line class="rule strong" x1="0" x2="${width}" y1="${r.rowTop - 2}" y2="${r.rowTop - 2}" />`;
     }
-    s += `<text class="row-label" x="0" y="${r.mid - 3}">${esc(r.label)}</text>`;
-    s += `<text class="row-sub" x="0" y="${r.mid + 13}">${esc(r.sub)}</text>`;
+    s += narrow
+      ? `<text class="row-label" x="0" y="${r.rowTop + 21}">${esc(r.label)} <tspan class="row-sub">${esc(r.sub)}</tspan></text>`
+      : `<text class="row-label" x="0" y="${r.mid - 3}">${esc(r.label)}</text><text class="row-sub" x="0" y="${r.mid + 13}">${esc(r.sub)}</text>`;
     SERIES.forEach((e) => {
       const v = r.values[e];
       const yy = r.mid + (e === 'easyocr' ? -8 : 8);
       s += `<line class="ci s-${e}" x1="${sx(v.lo)}" x2="${sx(v.hi)}" y1="${yy}" y2="${yy}" />`;
       s += `<circle class="dot s-${e}" cx="${sx(v.rate)}" cy="${yy}" r="5" />`;
-      // Name the series on the first row, beside its interval.
-      if (i === 0) {
-        const name = ENGINES[e].label;
-        const right = sx(v.hi) + 8;
-        const fitsRight = right + measure(name) < x1;
-        s += `<text class="direct" x="${fitsRight ? right : sx(v.lo) - 8}" y="${yy + 4}" text-anchor="${fitsRight ? 'start' : 'end'}">${name}</text>`;
-      }
       s += `<rect class="hit" data-row="${i}" data-e="${e}" x="${x0 - 6}" y="${yy - 8}" width="${x1 - x0 + 12}" height="16" />`;
     });
-    s += `<text class="pval ${r.p < 0.05 ? 'sig' : ''}" x="${x1 + 30}" y="${r.mid + 4}">${fmtP(r.p)}</text>`;
+    s += `<text class="pval ${r.p < 0.05 ? 'sig' : ''}" x="${width}" y="${r.mid + 4}" text-anchor="end">${fmtP(r.p)}</text>`;
     if (i < placed.length - 1 && !placed[i + 1].groupStart) {
-      s += `<line class="rule" x1="0" x2="${width}" y1="${r.mid + rowH / 2}" y2="${r.mid + rowH / 2}" />`;
+      s += `<line class="rule" x1="0" x2="${width}" y1="${r.rowTop + rowH}" y2="${r.rowTop + rowH}" />`;
     }
   });
 
@@ -81,13 +70,12 @@ export function rateChart(el, rows) {
   });
 }
 
-// --- Critical errors by type: paired horizontal bars ----------------------------------
+// Critical errors by type: paired horizontal bars
 
 export function typeChart(el, rows) {
-  const width = Math.max(520, el.clientWidth);
-  const labelW = Math.min(180, width * 0.28);
-  const x0 = labelW;
-  const x1 = width - 48;
+  const width = el.clientWidth;
+  const x0 = width < 560 ? 142 : 190;
+  const x1 = width - 24;
   const bar = 12;
   const gap = 2;
   const rowH = bar * 2 + gap + 22;

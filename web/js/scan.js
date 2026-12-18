@@ -15,9 +15,9 @@ const STUDY_KEY = 'lens.scan.studyCondition';
 const MAX_SIDE = 2048; // the study's photos were 2048 px on the long side
 
 const SOURCES = [
-  ['upload', `${icon.upload(14)}Upload`],
-  ['camera', `${icon.camera(14)}Camera`],
-  ['study', `${icon.image(14)}Study photos`],
+  ['upload', 'Upload'],
+  ['camera', 'Camera'],
+  ['study', 'Study photos'],
 ];
 const MODES = [['pix2text', 'Pix2Text'], ['easyocr', 'EasyOCR'], ['both', 'Both']];
 
@@ -46,10 +46,8 @@ export function mount(root) {
   root.innerHTML = `
   <div class="page scan-page">
     <header class="page-head">
-      <p class="eyebrow">Scan</p>
       <h1 class="display">Read a math problem from a photo</h1>
-      <p class="lede">OCR reads the photo. Check the lines it is unsure of and fix any misread number or
-        symbol, then a local model works the problem.</p>
+      <p class="lede">OCR reads it, you fix any mistakes, and a local model solves it.</p>
     </header>
     <div class="scan-grid">
       <section class="panel photo-panel" aria-labelledby="h-photo">
@@ -61,7 +59,7 @@ export function mount(root) {
         <div class="panel-foot">
           <span class="field-label">Read with</span>
           <div class="seg" id="mode-seg" aria-label="OCR tool"></div>
-          <button type="button" class="btn ghost sm" id="reread" hidden>${icon.refresh(14)}Read again</button>
+          <button type="button" class="icon-btn" id="reread" title="Read again" aria-label="Read again" hidden>${icon.refresh(15)}</button>
         </div>
       </section>
 
@@ -69,7 +67,6 @@ export function mount(root) {
         <section class="panel" aria-labelledby="h-check">
           <div class="panel-head">
             <h2 class="step" id="h-check"><span class="step-n">2</span>Check the reading</h2>
-            <span class="panel-meta" id="read-meta"></span>
           </div>
           <div class="readings" id="readings"></div>
         </section>
@@ -77,12 +74,12 @@ export function mount(root) {
         <section class="panel" aria-labelledby="h-solve">
           <div class="panel-head">
             <h2 class="step" id="h-solve"><span class="step-n">3</span>Solve</h2>
-            <label class="select-wrap"><span class="sr-only">Model</span><select id="model"></select></label>
+            <select id="model" class="select" aria-label="Model"></select>
           </div>
           <div class="panel-body">
-            <label class="field-label" for="transcript">Problem text sent to the model</label>
             <textarea id="transcript" class="transcript" rows="5" spellcheck="false"
-              placeholder="The reading appears here. You can also type or paste a problem."></textarea>
+              aria-label="Problem text sent to the model"
+              placeholder="The reading appears here. You can also type a problem."></textarea>
             <div id="reference"></div>
             <div class="solve-row">
               <button type="button" class="btn primary" id="solve">Solve</button>
@@ -100,7 +97,7 @@ export function mount(root) {
   const transcript = $('#transcript', root);
   const modelSel = $('#model', root);
 
-  // --- Segmented controls ------------------------------------------------------
+  // Segmented controls
 
   function renderSegs() {
     $('#src-seg', root).innerHTML = segButtons(SOURCES, st.source);
@@ -146,7 +143,7 @@ export function mount(root) {
 
   const modeEngines = () => (st.mode === 'both' ? ENGINE_ORDER : [st.mode]);
 
-  // --- Stage: picker, camera or the chosen photo --------------------------------
+  // Stage: picker, camera or the chosen photo
 
   function renderStage() {
     stopCamera();
@@ -164,7 +161,7 @@ export function mount(root) {
           <span class="shot-caption">${st.image.study
             ? `${esc(st.image.study.problemId)} · ${esc(conditionLabel(st.image.study.condition))}`
             : `${st.image.w} × ${st.image.h}`}</span>
-          <button type="button" class="btn ghost sm" id="change">Change photo</button>
+          <button type="button" class="btn sm" id="change">Change photo</button>
         </div>`;
       $('#change', stage).addEventListener('click', clearImage);
       renderBoxes();
@@ -181,9 +178,9 @@ export function mount(root) {
     stage.innerHTML = `
       <label class="drop" id="drop">
         <input type="file" id="file" accept="image/*" hidden />
-        <span class="drop-icon">${icon.upload(22)}</span>
+        ${icon.upload(22)}
         <span class="drop-title">Drop a photo of a math problem</span>
-        <span class="drop-sub">or <u>choose a file</u> · JPEG or PNG</span>
+        <span class="drop-sub">or <u>choose a file</u></span>
         <span class="drop-err" id="drop-err" hidden></span>
       </label>`;
     const drop = $('#drop', stage);
@@ -266,14 +263,12 @@ export function mount(root) {
   async function renderStudyPicker() {
     stage.innerHTML = `
       <div class="study-pick">
-        <div class="chips" id="study-chips">${CONDITIONS.map((c) =>
-          `<button type="button" class="chip ${c.id === st.studyCondition ? 'on' : ''}" data-c="${c.id}" aria-pressed="${c.id === st.studyCondition}">${esc(c.label)}</button>`).join('')}</div>
+        <select class="select" id="study-type" aria-label="Photo type">${CONDITIONS.map((c) =>
+          `<option value="${c.id}" ${c.id === st.studyCondition ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
         <div class="study-grid" id="study-grid"><p class="muted">Loading the study's photos…</p></div>
       </div>`;
-    $('#study-chips', stage).addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-c]');
-      if (!b) return;
-      st.studyCondition = b.dataset.c;
+    $('#study-type', stage).addEventListener('change', (ev) => {
+      st.studyCondition = ev.target.value;
       localStorage.setItem(STUDY_KEY, st.studyCondition);
       renderStudyPicker();
     });
@@ -306,7 +301,7 @@ export function mount(root) {
     });
   }
 
-  // --- Photo state ---------------------------------------------------------------
+  // Photo state
 
   function setImage(img) {
     st.token += 1;
@@ -364,7 +359,7 @@ export function mount(root) {
     renderSolveState();
   }
 
-  // --- Veil and boxes on the photo ---------------------------------------------------
+  // Veil and boxes on the photo
 
   function renderVeil() {
     const veil = $('.veil', stage);
@@ -388,20 +383,14 @@ export function mount(root) {
     }).join('');
   }
 
-  // --- Readings -------------------------------------------------------------------------
+  // Readings
 
   function renderReadings() {
-    $('#read-meta', root).innerHTML = modeEngines()
-      .map((e) => `${ENGINES[e].label} flags lines under ${ENGINES[e].cutLabel}`)
-      .join(' · ');
-    $('#read-meta', root).title = 'Cut-offs that caught 80% of each tool\'s bad readings in the study (confidence.md).';
-
     if (!st.image) {
       readingsEl.innerHTML = status.ocr.state === 'offline' ? offlineHelp() : `
         <div class="empty">
-          <p>Choose a photo to read it.</p>
-          <p class="muted">Numbers and math symbols are <span class="crit">highlighted</span>: a misread there
-            usually changes the answer. Lines the tool is unsure of are flagged for you to check.</p>
+          <p class="muted">Choose a photo to read it. Numbers and symbols are <span class="crit">highlighted</span>,
+            and lines the tool is unsure of are flagged.</p>
         </div>`;
       return;
     }
@@ -413,7 +402,7 @@ export function mount(root) {
           <span class="swatch s-${e}" aria-hidden="true"></span>
           <strong>${ENGINES[e].label}</strong>
           <span class="reading-meta">${res ? `${res.lines.length} line${res.lines.length === 1 ? '' : 's'} · ${fmtSeconds(res.inference_ms / 1000)}` : ''}</span>
-          ${both && res ? `<button type="button" class="btn ${st.active === e ? 'on' : 'ghost'} sm" data-use="${e}" ${st.active === e ? 'aria-pressed="true"' : ''}>${st.active === e ? 'Sent to model' : 'Use this reading'}</button>` : ''}
+          ${both && res ? (st.active === e ? '<span class="reading-used">In use</span>' : `<button type="button" class="btn sm" data-use="${e}">Use this</button>`) : ''}
         </header>`;
       if (st.busy[e]) {
         const loading = engineState(e) === 'loading' ? ' The model is still loading in the OCR service.' : '';
@@ -430,17 +419,14 @@ export function mount(root) {
         ? `<p class="flag-summary warn">${icon.alert(14)}No text found. Try a sharper, closer photo.</p>`
         : flagged
           ? `<p class="flag-summary warn">${icon.alert(14)}${flagged} of ${res.lines.length} line${res.lines.length === 1 ? '' : 's'} to check</p>`
-          : `<p class="flag-summary ok">${icon.check(14)}No line under ${ENGINES[e].cutLabel} confidence</p>`;
+          : `<p class="flag-summary ok">${icon.check(14)}No lines flagged</p>`;
       const lines = res.lines.map((ln, i) => {
         const isFlagged = ln.confidence < cut;
         return `
           <li class="line ${isFlagged ? 'flagged' : ''}" data-engine="${e}" data-idx="${i}">
-            <span class="conf" title="Confidence ${ln.confidence.toFixed(2)}">
-              <span class="conf-bar"><i style="width:${Math.round(ln.confidence * 100)}%"></i></span>
-              <span class="conf-num">${ln.confidence.toFixed(2)}</span>
-            </span>
+            <span class="conf" title="Confidence. ${ENGINES[e].label} lines under ${ENGINES[e].cutLabel} are flagged.">${ln.confidence.toFixed(2)}</span>
             <span class="line-text">${renderOcrLine(ln.text, { latex: e === 'pix2text' && ln.kind !== 'text' })}</span>
-            ${isFlagged ? `<span class="tag warn">${icon.alert(12)}Check</span>` : ''}
+            ${isFlagged ? `<span class="check-mark">${icon.alert(14)}<span class="sr-only">Check this line</span></span>` : ''}
           </li>`;
       }).join('');
       return `<article class="reading ${both && st.active === e ? 'active' : ''}" data-card="${e}">${head}${summary}<ol class="lines">${lines}</ol></article>`;
@@ -487,7 +473,7 @@ export function mount(root) {
       </div>`;
   }
 
-  // --- Reference text for the study's photos ---------------------------------------------
+  // Reference text for the study's photos
 
   async function renderReference() {
     const el = $('#reference', root);
@@ -499,9 +485,9 @@ export function mount(root) {
     if (!p) { el.innerHTML = ''; return; }
     el.innerHTML = `
       <details class="reference">
-        <summary>Correct text for this study photo</summary>
+        <summary>Correct text</summary>
         <p class="ref-text">${esc(p.reference)}</p>
-        <button type="button" class="btn ghost sm" id="use-ref">Send the correct text instead</button>
+        <button type="button" class="btn sm" id="use-ref">Use this text</button>
       </details>`;
     $('#use-ref', el).addEventListener('click', () => {
       transcript.value = p.reference;
@@ -509,7 +495,7 @@ export function mount(root) {
     });
   }
 
-  // --- Model and solving ------------------------------------------------------------------
+  // Model and solving
 
   function renderModelSelect() {
     const models = status.llm.models;
@@ -518,7 +504,7 @@ export function mount(root) {
     const want = models.includes(current) ? current
       : models.find((m) => m.split(':')[0] === STUDY_MODEL) || models[0] || '';
     const html = models.length
-      ? models.map((m) => `<option value="${esc(m)}" ${m === want ? 'selected' : ''}>${esc(m)}</option>`).join('')
+      ? models.map((m) => `<option value="${esc(m)}" ${m === want ? 'selected' : ''}>${esc(m.replace(/:latest$/, ''))}</option>`).join('')
       : '<option value="">No model</option>';
     if (modelSel.innerHTML !== html) modelSel.innerHTML = html;
     modelSel.value = want;
@@ -551,8 +537,7 @@ export function mount(root) {
       btn.disabled = !text || !modelSel.value;
       const model = modelSel.value.split(':')[0];
       note.textContent = !modelSel.value ? ''
-        : model === STUDY_MODEL ? 'Same prompt and settings as the study (temperature 0, seed 2026).'
-        : `The study used ${STUDY_MODEL}; answers from ${model} are not comparable.`;
+        : model === STUDY_MODEL ? '' : `The study used ${STUDY_MODEL}, so answers may differ.`;
     }
   }
 
@@ -598,8 +583,8 @@ export function mount(root) {
     el.innerHTML = `
       <div class="reply">
         <div class="reply-head">
-          <span class="eyebrow">${esc(r.model.split(':')[0])} · working</span>
-          <span class="reply-meta">${esc(meta)}</span>
+          <span>${esc(r.model.split(':')[0])}</span>
+          <span>${esc(meta)}</span>
         </div>
         <div class="reply-body${r.streaming ? ' streaming' : ''}" id="reply-text"></div>
         ${r.error ? `<p class="reading-err">${icon.alert(14)}${esc(r.error)}</p>` : ''}
@@ -639,12 +624,12 @@ export function mount(root) {
     el.innerHTML = `
       <div class="compare">
         <p>From the correct text, ${STUDY_MODEL} answered <strong>${esc(base[0])}</strong> in the study${base[1] && !sameAnswer(base[0], base[1]) ? ` (and <strong>${esc(base[1])}</strong> when asked again)` : ''}.</p>
-        ${outcome(same, 'Same answer as from the correct text', 'A different answer from the correct text')}
+        ${outcome(same, 'Same answer as from the correct text', 'Different answer from the correct text')}
         ${studyModel ? '' : `<p class="muted">This answer came from ${esc(r.model)}, so the comparison is only a rough guide.</p>`}
       </div>`;
   }
 
-  // --- Keyboard and status ------------------------------------------------------------------
+  // Keyboard and status
 
   const onKey = (ev) => {
     if (ev.code === 'Space' && st.source === 'camera' && st.stream && !st.image && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
@@ -677,7 +662,7 @@ export function mount(root) {
   };
 }
 
-// --- Helpers ---------------------------------------------------------------------------------
+// Helpers
 
 function pick(value, options, fallback) {
   return options.some(([v]) => v === value) ? value : fallback;

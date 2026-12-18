@@ -1,6 +1,4 @@
-// Finding and comparing final answers. A port of extract_answer, normalize,
-// as_number and same_answer in benchmarks/answer_test.py, so the app judges
-// "same answer" the way the study did.
+// Finds and compares final answers, the same way as benchmarks/answer_test.py.
 
 export function extractAnswer(reply) {
   const found = [...String(reply).matchAll(/ANSWER\s*:\s*(.+)/gi)];

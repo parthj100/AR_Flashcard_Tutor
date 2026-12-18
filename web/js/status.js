@@ -60,13 +60,10 @@ function render() {
   if (status.ocr.state === 'offline') {
     ocr = pill('bad', 'OCR offline', 'Start it with: .venv/bin/python OCR/ocr_serve.py');
   } else {
-    const parts = ENGINE_ORDER.map((e) => {
-      const s = status.ocr.engines[e];
-      return `${ENGINES[e].label}${s === 'loading' ? ' loading…' : s === 'missing' ? ' not installed' : ''}`;
-    });
-    const states = Object.values(status.ocr.engines);
+    const states = ENGINE_ORDER.map((e) => status.ocr.engines[e]);
     const state = states.every((s) => s === 'ready') ? 'good' : states.includes('ready') ? 'warn' : 'bad';
-    ocr = pill(state, parts.join(' · '), 'OCR service on port 8766');
+    const label = state === 'good' ? 'OCR' : states.includes('loading') ? 'OCR loading…' : 'OCR incomplete';
+    ocr = pill(state, label, ENGINE_ORDER.map((e, i) => `${ENGINES[e].label}: ${states[i]}`).join(', '));
   }
   let llm;
   if (status.llm.state === 'offline') {
@@ -74,9 +71,9 @@ function render() {
   } else if (hasModel(STUDY_MODEL)) {
     llm = pill('good', STUDY_MODEL, 'Ollama on port 11434');
   } else if (status.llm.models.length) {
-    llm = pill('warn', `${status.llm.models[0].split(':')[0]} (no ${STUDY_MODEL})`, `Run: ollama pull ${STUDY_MODEL}`);
+    llm = pill('warn', status.llm.models[0].split(':')[0], `Run: ollama pull ${STUDY_MODEL}`);
   } else {
-    llm = pill('bad', `No model · pull ${STUDY_MODEL}`, `Run: ollama pull ${STUDY_MODEL}`);
+    llm = pill('bad', 'No model', `Run: ollama pull ${STUDY_MODEL}`);
   }
   el.innerHTML = ocr + llm;
 }

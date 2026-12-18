@@ -1,33 +1,17 @@
 """
-OCR service for the Lens prototype.
+Web service that runs EasyOCR and Pix2Text.
 
-Serves every installed OCR model behind one endpoint, so the app (and the
-benchmarks) can read the same photo with EasyOCR or Pix2Text and compare.
+  GET  /health  which tools are installed and loaded
+  POST /ocr     read an image: {image, model, conf}
 
-Routes:
-  GET  /health  — server status and each model's name, version, settings
-  POST /ocr     — read an image: {image, model?, conf?}
-                  model defaults to "easyocr"; see engines.py for the list
+The reply has the text in three forms:
+  raw_text    lines in reading order
+  raw_output  what the tool returned, in its own order
+  plain_text  raw_text with LaTeX changed to plain text
 
-The response gives the text three ways:
-  raw_text    what the app shows: lines in reading order (see line_order.py)
-  raw_output  the model's own output, in the model's own order
-  plain_text  raw_text with Pix2Text's LaTeX turned into plain text
-              (see latex_plain.py); benchmarks/run_ocr.py scores this
+Set LENS_OCR_ORDER=0 to keep the tool's own order.
 
-Both models' output is put into reading order (see line_order.py): EasyOCR's
-word boxes, and Pix2Text's pieces (it groups them into lines itself, and can
-get that wrong). The models are then labelled "easyocr+order" and
-"pix2text+order" in /health. Set LENS_OCR_ORDER=0 to keep each model's own
-order. The reordering happens here, not in engines.py, so
-benchmarks/ocr_eval (which calls the engines directly) is not affected.
-
-Run with:
-    pip install -r OCR/requirements.txt
-    python OCR/ocr_serve.py
-
-Defaults to http://localhost:8766. Permits all origins so the prototype
-served from http://localhost:5500 can call it from the browser.
+Run: .venv/bin/python OCR/ocr_serve.py   (port 8766)
 """
 
 from __future__ import annotations
@@ -49,7 +33,7 @@ from engines import ENGINES, available_engines, get_engine
 from latex_plain import latex_to_plain
 from line_order import reading_order, reorder_segments
 
-# --- Config ---------------------------------------------------------------
+# Config
 
 OCR_CONF      = float(os.environ.get("LENS_OCR_CONF", "0.5"))
 PORT          = int(os.environ.get("LENS_OCR_PORT", "8766"))
@@ -61,7 +45,7 @@ logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("ocr")
 
-# --- App ------------------------------------------------------------------
+# App
 
 app = FastAPI(title="Lens OCR server", version="0.2.0")
 app.add_middleware(
@@ -89,7 +73,7 @@ def _preload_others() -> None:
 threading.Thread(target=_preload_others, daemon=True).start()
 
 
-# --- Schema ---------------------------------------------------------------
+# Schema
 
 class OcrRequest(BaseModel):
     image: str             = Field(..., description="data URL or raw base64 JPEG/PNG")
@@ -116,7 +100,7 @@ class OcrResponse(BaseModel):
     lines:          List[OcrLine]
 
 
-# --- Helpers --------------------------------------------------------------
+# Helpers
 
 def decode_b64_image(s: str) -> Image.Image:
     if s.startswith("data:"):
@@ -141,7 +125,7 @@ def plain_line(line: dict) -> str:
                     for s in segments)
 
 
-# --- Routes ---------------------------------------------------------------
+# Routes
 
 @app.get("/health")
 def health():

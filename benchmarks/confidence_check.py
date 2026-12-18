@@ -1,23 +1,13 @@
 """
-Can the app tell when a reading is bad, from the OCR tool's own confidence?
+Checks if a tool is less confident when its reading has a critical error.
 
-Both tools give a confidence (0-1) for every box they read. For each image
-this takes the lowest box confidence and the average (weighted by text
-length), and asks how well each one separates readings with a critical error
-from readings without one.
+For each image we use the lowest confidence and the average confidence.
+  AUC: the chance that a bad reading scores lower than a good one. 0.5 is
+       guessing and 1.0 is perfect.
+  Cut-off: the confidence that catches 50, 80 or 90% of the bad readings.
 
-- AUC: the chance that a reading with a critical error has a lower score than
-  one without. 0.5 is a coin toss, 1.0 is perfect. 95% interval from a
-  bootstrap over problems (10,000 resamples, seed 2026).
-- Flag rule: flag a reading when its lowest confidence is under a cut-off.
-  The table shows the cut-off that catches a given share of the bad readings,
-  and how many good readings it flags too.
-
-Handwriting is almost always wrong and has low confidence, which makes flagging
-look easy, so the AUC is also given without it.
-
-Reads   <kit>/results/combined/readings.jsonl and scored.csv
-Writes  <kit>/results/combined/confidence.md
+The AUC is also given without handwriting, because handwriting is almost always
+wrong and makes the result look better.
 
 Run:
   .venv/bin/python benchmarks/confidence_check.py

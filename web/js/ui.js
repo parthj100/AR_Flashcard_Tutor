@@ -22,8 +22,7 @@ function markCritical(raw) {
 }
 
 // Pix2Text wraps formulas in $...$. Draw them with KaTeX when it has loaded.
-// The pattern follows TeX: no space just inside the dollars, and no digit right
-// after the closing one, so "$3 and $5" stays text.
+// "$3 and $5" has to stay as text.
 const INLINE_MATH = /\$(?=\S)([^$]*?\S)\$(?!\d)/g;
 
 export function renderOcrLine(raw, { latex = false } = {}) {
@@ -81,7 +80,7 @@ function renderTex(tex) {
   return `<code class="tex-raw">${esc(tex)}</code>`;
 }
 
-// --- Icons (inline SVG, 16px, stroke follows currentColor) -----------------
+// Icons (inline SVG, 16px, stroke follows currentColor)
 const svg = (body, size = 16) =>
   `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
@@ -90,15 +89,10 @@ export const icon = {
   x: (s) => svg('<path d="M18 6 6 18M6 6l12 12"/>', s),
   alert: (s) => svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>', s),
   upload: (s) => svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>', s),
-  camera: (s) => svg('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>', s),
-  image: (s) => svg('<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>', s),
-  close: (s) => svg('<path d="M18 6 6 18M6 6l12 12"/>', s),
   left: (s) => svg('<path d="m15 18-6-6 6-6"/>', s),
   right: (s) => svg('<path d="m9 18 6-6-6-6"/>', s),
   refresh: (s) => svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', s),
   stop: (s) => svg('<rect x="6" y="6" width="12" height="12" rx="2"/>', s),
-  table: (s) => svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>', s),
-  chart: (s) => svg('<path d="M3 3v18h18"/><circle cx="9" cy="13" r="2"/><circle cx="15" cy="8" r="2"/>', s),
 };
 
 // Good / bad outcome, always icon + words so it never relies on colour.
@@ -108,7 +102,7 @@ export function outcome(ok, okText, badText) {
     : `<span class="outcome bad">${icon.x(14)}<span>${esc(badText)}</span></span>`;
 }
 
-// --- Tooltip ----------------------------------------------------------------
+// Tooltip
 const tip = () => document.getElementById('tooltip');
 
 export function showTip(html, x, y) {

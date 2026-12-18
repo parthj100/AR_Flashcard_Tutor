@@ -1,5 +1,4 @@
-// Loads the study's saved results straight from data/, so the Results page
-// always shows what the benchmark scripts last wrote.
+// Loads the saved results from data/ for the Results page.
 //
 //   data/pilot/results/combined/scored.csv      every reading, scored
 //   data/pilot/results/combined/readings.jsonl  every reading's boxes and confidences
@@ -20,7 +19,7 @@ export function photoUrl(image) {
   return `${PILOT}photos/${image}.${ext}`;
 }
 
-// --- Parsing ----------------------------------------------------------------
+// Parsing
 
 function parseCSV(text) {
   const rows = [];
@@ -53,7 +52,7 @@ async function fetchText(url) {
   return r.text();
 }
 
-// --- Problems (also used by the Scan page's study photos) ---------------------
+// Problems (also used by the Scan page's study photos)
 
 let problemsCache;
 export function loadProblems() {
@@ -63,7 +62,7 @@ export function loadProblems() {
   return problemsCache;
 }
 
-// --- The whole study ----------------------------------------------------------
+// The whole study
 
 let studyCache;
 export function loadStudy() {
@@ -111,7 +110,6 @@ async function build() {
         problemId: r.problem_id,
         condition: r.condition,
         set: r.source === 'gsm8k' ? 'word' : 'symbol',
-        source: r.source === 'gsm8k' ? 'GSM8K' : 'MATH',
         reference: r.reference,
         url: photoUrl(r.image),
         tools: {},

@@ -14,14 +14,10 @@ __pycache__/
 venv/
 env/
 
-# ML weights — regenerated on demand
+# Model weights
 *.pt
 *.onnx
 *.engine
-
-# Scraped third-party images from the archived YOLO dataset (not redistributed)
-archive/spring-2026-multi-agent/YOLOv8-Detection/dataset/images/
-archive/spring-2026-multi-agent/YOLOv8-Detection/dataset/labels/
 
 # Ultralytics / Roboflow run artifacts
 runs/

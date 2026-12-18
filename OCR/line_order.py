@@ -1,29 +1,12 @@
 """
-Put OCR text boxes into reading order: top line first, left to right.
+Puts OCR text boxes in reading order.
 
-EasyOCR returns boxes roughly top to bottom, but a word that sits a little
-lower or higher than its neighbours (common in photos taken at an angle and
-in handwriting) can come out after the rest of its line. In the pilot this
-showed up as words moved to the end of the sentence:
+EasyOCR sometimes returns a word after the rest of its line, usually when the
+photo is tilted. Pix2Text sometimes puts the second line first.
 
-  "James decides to birthday candles ... on candles? buy"
-
-The fix does not change what was read, only the order:
-  1. Go through boxes from top to bottom.
-  2. A box joins an existing line when its vertical middle falls inside that
-     line's band, or when it overlaps the band by at least half its own
-     height. Otherwise it starts a new line.
-  3. Lines are ordered top to bottom, boxes inside a line left to right.
-
-A box is a dict with x1, y1, x2, y2 (pixels), as returned by the services.
-
-Pix2Text groups its pieces (text and formulas) into lines itself, and can get
-that wrong too. In the pilot it put the second line of a problem first:
-
-  "the value of (p - 1)(q - 1)? p > 1 and q > 1 so that ... Given two real numbers"
-
-reorder_segments() applies the same steps to Pix2Text's pieces, each of which
-has its own box, and builds the lines again.
+Boxes are grouped into lines from top to bottom. A box joins a line if its
+middle is inside the line, or if at least half of its height overlaps it. Each
+line is then sorted left to right. The text itself is not changed.
 """
 
 from __future__ import annotations
@@ -43,11 +26,9 @@ def reading_order(items: Sequence[T], min_overlap: float = 0.5) -> list[T]:
 
 
 def reorder_segments(lines: list[dict], min_overlap: float = 0.5) -> list[dict]:
-    """Pix2Text lines rebuilt in reading order from their pieces.
+    """Puts the pieces of each Pix2Text line back in reading order.
 
-    Each line has "segments" ({type, text, bbox, confidence}); the pieces are
-    grouped into lines again, top to bottom and left to right. Readings saved
-    before pieces had their own box fall back to ordering whole lines.
+    If the pieces have no box of their own, whole lines are ordered instead.
     """
     segs = [s for ln in lines for s in ln.get("segments") or []]
     if not segs or any("bbox" not in s for s in segs) or any(not ln.get("segments") for ln in lines):

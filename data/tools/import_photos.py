@@ -1,26 +1,14 @@
 """
-Import one condition's phone photos into the kit, matched to problems by
-shot order.
-
-Take the photos in sheet order (1 to N), put them in a folder (AirDrop is
-fine; HEIC, JPEG and PNG all work), then:
+Imports phone photos and matches them to the problems by the order they were
+taken.
 
   .venv/bin/python data/tools/import_photos.py --condition printed --from ~/Downloads/printed \\
       --device "iPhone 15" --lighting "room, daylight" --angle "overhead" --writer ""
 
-Photos are ordered by when they were taken (EXIF time, then file time, then
-name), checked against the number of problems, and for each one:
-  - rotated upright (phones store rotation in metadata, which the OCR services ignore)
-  - stripped of all metadata, including GPS location
-  - saved as photos/<condition>/<problem_id>_<condition>.jpg
-  - written into manifest.csv with the setup you give
-
-It also writes photos/contact_<condition>.jpg: thumbnails labeled with shot
-number and problem ID, so you can check at a glance that nothing is out of
-order. Use --dry-run to see the matching without writing anything.
-For handwritten sheets written by different people, import each person's
-photos with --writer and --shots (e.g. --shots 1-15), or edit the writer
-column afterwards.
+Photos are turned upright, resized, and saved without location data or other
+metadata. Check photos/contact_<condition>.jpg afterwards to make sure the order
+is right. --dry-run shows the matches without saving. Use --shots 1-15 to import
+only some of the sheets.
 """
 
 from __future__ import annotations

@@ -9,7 +9,9 @@ import { wordDiff } from './diff.js';
 import { esc, $, icon, outcome, fmtSeconds } from './ui.js';
 
 const SERIES = ['easyocr', 'pix2text'];
-const SETS = [['all', 'All problems'], ['word', 'Word problems'], ['symbol', 'Math-symbol problems']];
+const SETS = [['all', 'All'], ['word', 'Word'], ['symbol', 'Symbols']];
+const SET_NOTE = { all: '', word: ' of word problems', symbol: ' of math-symbol problems' };
+const FIRST_CARDS = 12;
 const OUTCOMES = [
   ['all', 'Any result'],
   ['both', 'Both read it'],
@@ -27,6 +29,7 @@ export function mount(root, arg) {
     cond: 'all',
     outcome: 'all',
     q: '',
+    showAll: false,
     boxes: 'pix2text',
     detail: null,
   };
@@ -62,18 +65,16 @@ export function mount(root, arg) {
         </div>`;
     });
 
-  // --- Page ------------------------------------------------------------------------
+  // Page
 
   function renderPage() {
     const d = st.data;
     page.innerHTML = `
       <header class="page-head">
-        <p class="eyebrow">Results · Fall 2026</p>
         <h1 class="display">How well can OCR read a math problem from a photo?</h1>
-        <p class="lede">We read the same ${countProblems()} problems as typeset images and as photos
-          (${d.images.length} images) with two OCR tools: <strong>EasyOCR</strong>, a general tool, and
-          <strong>Pix2Text</strong>, built for math. A <em>critical error</em> is a misread that changes the
-          math: a wrong number, decimal point, sign, fraction, power or unit.</p>
+        <p class="lede">Two OCR tools read ${countProblems()} problems in ${d.images.length} images: EasyOCR, a general
+          tool, and Pix2Text, built for math. A critical error is a misread that changes the math, such as a
+          wrong number or sign.</p>
       </header>
 
       <section class="tiles" aria-label="Main findings">${tiles()}</section>
@@ -82,14 +83,13 @@ export function mount(root, arg) {
         <div class="section-head">
           <div>
             <h2 id="h-rates">Read with no critical errors</h2>
-            <p class="section-sub">Share of images, with its 95% interval. The p compares the two tools on the
-              same images (exact McNemar test); under 0.05, the gap is unlikely to be chance.</p>
+            <p class="section-sub">Share of images, with 95% intervals. A gap with a bold p-value (under 0.05) is unlikely to be chance.</p>
           </div>
           <div class="section-tools">
             <div class="seg" id="set-seg" aria-label="Problems"></div>
             <div class="seg" id="view-seg" aria-label="View">
-              <button type="button" class="seg-btn" data-v="chart">${icon.chart(14)}Chart</button>
-              <button type="button" class="seg-btn" data-v="table">${icon.table(14)}Table</button>
+              <button type="button" class="seg-btn" data-v="chart">Chart</button>
+              <button type="button" class="seg-btn" data-v="table">Table</button>
             </div>
           </div>
         </div>
@@ -112,26 +112,18 @@ export function mount(root, arg) {
         <div class="section-head">
           <div>
             <h2 id="h-images">Every image</h2>
-            <p class="section-sub">Open an image to see both readings against the correct text, the critical
-              errors the scorer found, and what ${STUDY_MODEL} answered.</p>
+            <p class="section-sub">Open one to compare both readings with the correct text.</p>
           </div>
         </div>
         <div class="filters">
-          <div class="chips" id="cond-chips"></div>
-          <label class="select-wrap"><span class="sr-only">Result</span><select id="outcome">${OUTCOMES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
-          <input type="search" id="q" class="search" placeholder="Search problem or text" aria-label="Search problems" />
+          <select id="cond" class="select" aria-label="Image type">${[['all', 'All image types'], ...CONDITIONS.map((c) => [c.id, c.label])].map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
+          <select id="outcome" class="select" aria-label="Result">${OUTCOMES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+          <input type="search" id="q" class="search" placeholder="Search" aria-label="Search problems" />
           <span class="count" id="count"></span>
         </div>
         <div class="grid" id="grid"></div>
+        <button type="button" class="btn show-all" id="show-all" hidden></button>
       </section>
-
-      <footer class="page-foot">
-        <p>Computed in the browser from <code>data/pilot/results/combined/</code> and
-          <code>data/mathwriting/results/combined/</code>, with the study's methods: Wilson intervals,
-          exact McNemar tests. Full tables: <a href="../data/pilot/results/combined/summary_ci.md">summary_ci.md</a>,
-          <a href="../data/pilot/results/combined/answers.md">answers.md</a>,
-          <a href="../data/pilot/results/combined/confidence.md">confidence.md</a>.</p>
-      </footer>
 
       <div class="modal" id="modal" hidden></div>`;
 
@@ -150,13 +142,8 @@ export function mount(root, arg) {
       renderControls();
       renderCharts();
     });
-    $('#cond-chips', page).addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-c]');
-      if (!b) return;
-      st.cond = b.dataset.c;
-      renderControls();
-      renderGrid();
-    });
+    $('#cond', page).addEventListener('change', (ev) => { st.cond = ev.target.value; renderGrid(); });
+    $('#show-all', page).addEventListener('click', () => { st.showAll = true; renderGrid(); });
     $('#outcome', page).addEventListener('change', (ev) => { st.outcome = ev.target.value; renderGrid(); });
     $('#q', page).addEventListener('input', (ev) => { st.q = ev.target.value.trim().toLowerCase(); renderGrid(); });
 
@@ -174,50 +161,46 @@ export function mount(root, arg) {
   }
 
   function renderControls() {
-    const imgs = st.data.images;
-    const n = (set) => new Set(imgs.filter((i) => set === 'all' || i.set === set).map((i) => i.problemId)).size;
     $('#set-seg', page).innerHTML = SETS.map(([v, l]) =>
-      `<button type="button" class="seg-btn ${st.set === v ? 'on' : ''}" data-v="${v}" aria-pressed="${st.set === v}">${l} (${n(v)})</button>`).join('');
+      `<button type="button" class="seg-btn ${st.set === v ? 'on' : ''}" data-v="${v}" aria-pressed="${st.set === v}">${l}</button>`).join('');
     $('#view-seg', page).querySelectorAll('[data-v]').forEach((b) => {
       b.classList.toggle('on', b.dataset.v === st.view);
       b.setAttribute('aria-pressed', b.dataset.v === st.view);
     });
-    $('#cond-chips', page).innerHTML = [['all', 'All images'], ...CONDITIONS.map((c) => [c.id, c.label])].map(([v, l]) =>
-      `<button type="button" class="chip ${st.cond === v ? 'on' : ''}" data-c="${v}" aria-pressed="${st.cond === v}">${esc(l)}</button>`).join('');
   }
 
-  // --- Tiles -------------------------------------------------------------------------
+  // Tiles
 
   function tiles() {
     const d = st.data;
     const out = [];
     const a = d.answerTest;
     if (a) {
-      out.push(tile('A critical error changed the answer',
+      out.push(tile('Answers changed by a critical error',
         pct(a.withError.changed / a.withError.n),
-        `of the time (${a.withError.changed} of ${a.withError.n} readings), against ${pct(a.without.changed / a.without.n)} with no critical error. ${STUDY_MODEL}, temperature 0.`));
+        `${a.withError.changed} of ${a.withError.n} readings. Without one: ${pct(a.without.changed / a.without.n)}.`));
     }
     if (d.energy) {
       const e = d.energy;
-      out.push(tile('EasyOCR used more energy per correct reading',
+      out.push(tile("EasyOCR's energy per correct reading",
         `${e.ratio}×`,
-        `that of Pix2Text (95% interval ${e.lo}–${e.hi}×). About ${Math.round(e.easyocrJ)} J against ${Math.round(e.pix2textJ)} J per photo, on an M5 Pro MacBook.`));
+        `that of Pix2Text (95% interval ${e.lo}–${e.hi}×).`));
     }
     const c = d.confidence;
     if (c.pix2text !== null && c.easyocr !== null) {
-      out.push(tile("A tool's own confidence flags bad readings",
-        `AUC ${c.pix2text.toFixed(2)}`,
-        `for Pix2Text and ${c.easyocr.toFixed(2)} for EasyOCR, using each image's lowest box confidence. 0.5 is a coin toss, 1 is perfect.`));
+      out.push(tile('Confidence spots bad readings',
+        c.pix2text.toFixed(2),
+        `AUC for Pix2Text. EasyOCR: ${c.easyocr.toFixed(2)}. 1 is perfect, 0.5 is chance.`));
     }
     const hand = d.images.filter((i) => i.condition === 'handwritten');
     const mw = d.mathwriting;
     if (hand.length) {
       const ours = SERIES.map((e) => hand.filter((i) => i.tools[e].free).length);
       const note = mw.length
-        ? `of ${mw.length} MathWriting expressions by many writers were read with no critical errors by Pix2Text. On our own handwriting: ${ours[0]} of ${hand.length} (EasyOCR) and ${ours[1]} of ${hand.length} (Pix2Text).`
+        ? `of ${mw.length} MathWriting expressions had no critical errors. Our own handwriting: ${ours[1]} of ${hand.length}.`
         : `EasyOCR ${ours[0]} of ${hand.length}, Pix2Text ${ours[1]} of ${hand.length} with no critical errors.`;
       const value = mw.length ? pct(mw.filter((p) => p.pix2text).length / mw.length) : `${ours[1]} / ${hand.length}`;
-      out.push(tile('Handwriting is the hard case', value, note));
+      out.push(tile('Handwriting read by Pix2Text', value, note));
     }
     return out.join('');
   }
@@ -226,7 +209,7 @@ export function mount(root, arg) {
     return `<article class="tile"><p class="tile-label">${esc(label)}</p><p class="tile-value">${esc(value)}</p><p class="tile-note">${esc(note)}</p></article>`;
   }
 
-  // --- Charts ----------------------------------------------------------------------------
+  // Charts
 
   function setImages() {
     return st.data.images.filter((i) => st.set === 'all' || i.set === st.set);
@@ -240,7 +223,7 @@ export function mount(root, arg) {
     }).filter((r) => r.n);
     const mw = st.data.mathwriting;
     if (st.set === 'all' && mw.length) {
-      rows.push({ ...pairRow('MathWriting handwriting', `${mw.length} expressions, many writers`, mw), group: 'Another dataset' });
+      rows.push({ ...pairRow('MathWriting', `${mw.length} expressions`, mw), group: 'Another handwriting dataset' });
     }
     return rows;
   }
@@ -260,7 +243,7 @@ export function mount(root, arg) {
     if (st.view === 'table') {
       ratesEl.innerHTML = `
         <div class="table-wrap"><table class="data-table">
-          <thead><tr><th>Images</th><th>EasyOCR</th><th>Pix2Text</th><th>Difference</th><th>Only Pix2Text</th><th>Only EasyOCR</th><th>Paired p</th></tr></thead>
+          <thead><tr><th>Images</th><th>EasyOCR</th><th>Pix2Text</th><th>Difference</th><th>Only Pix2Text</th><th>Only EasyOCR</th><th>p-value</th></tr></thead>
           <tbody>${rows.map((r) => `<tr>
             <td>${esc(r.label)}<span class="muted"> · ${esc(r.sub)}</span></td>
             ${SERIES.map((e) => { const v = r.values[e]; return `<td class="num">${v.k}/${v.n} · ${pct(v.rate)} <span class="muted">(${pct(v.lo)}–${pct(v.hi)})</span></td>`; }).join('')}
@@ -278,13 +261,13 @@ export function mount(root, arg) {
       values: Object.fromEntries(SERIES.map((e) => [e, imgs.reduce((s, i) => s + i.tools[e].byType[t.id], 0)])),
     })).sort((a, b) => (b.values.easyocr + b.values.pix2text) - (a.values.easyocr + a.values.pix2text));
     $('#types-sub', page).textContent =
-      `Every critical error the scorer found in the ${imgs.length} images${st.set === 'all' ? '' : ` of ${SETS.find(([v]) => v === st.set)[1].toLowerCase()}`}. One image can have several.`;
+      `Across ${imgs.length} images${SET_NOTE[st.set]}. One image can have several.`;
     typeChart($('#chart-types', page), typeRows);
   }
 
   const signedPts = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(Math.round(x * 100))} pts`;
 
-  // --- Grid ---------------------------------------------------------------------------------
+  // Grid
 
   function filtered() {
     const order = Object.fromEntries(CONDITIONS.map((c, i) => [c.id, i]));
@@ -307,8 +290,12 @@ export function mount(root, arg) {
 
   function renderGrid() {
     const list = filtered();
-    $('#count', page).textContent = `${list.length} of ${setImages().length} images`;
-    $('#grid', page).innerHTML = list.length ? list.map((img) => `
+    $('#count', page).textContent = `${list.length} image${list.length === 1 ? '' : 's'}${SET_NOTE[st.set]}`;
+    const shown = st.showAll ? list : list.slice(0, FIRST_CARDS);
+    const more = $('#show-all', page);
+    more.hidden = shown.length === list.length;
+    more.textContent = `Show all ${list.length}`;
+    $('#grid', page).innerHTML = list.length ? shown.map((img) => `
       <a class="card" href="#/results/${encodeURIComponent(img.key)}">
         <div class="thumb"><img src="${img.url}" alt="" loading="lazy" /></div>
         <div class="card-body">
@@ -321,7 +308,7 @@ export function mount(root, arg) {
       </a>`).join('') : '<p class="muted">No image matches these filters.</p>';
   }
 
-  // --- Detail ------------------------------------------------------------------------------
+  // Detail
 
   function openDetail(key) {
     const img = st.data?.images.find((i) => i.key === key);
@@ -362,14 +349,14 @@ export function mount(root, arg) {
       <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
         <header class="modal-head">
           <div>
-            <p class="eyebrow">${esc(conditionLabel(img.condition))} · ${img.set === 'word' ? 'Word problem' : 'Math-symbol problem'} from ${esc(img.source)}</p>
-            <h2 id="m-title" class="mono">${esc(img.problemId)}</h2>
+            <h2 id="m-title">${esc(img.problemId)}</h2>
+            <p class="muted small">${esc(conditionLabel(img.condition))}</p>
           </div>
           <div class="modal-nav">
             <span class="muted">${list.indexOf(img) + 1} of ${list.length}</span>
             <button type="button" class="icon-btn" data-step="-1" aria-label="Previous image">${icon.left(18)}</button>
             <button type="button" class="icon-btn" data-step="1" aria-label="Next image">${icon.right(18)}</button>
-            <button type="button" class="icon-btn" data-close aria-label="Close">${icon.close(18)}</button>
+            <button type="button" class="icon-btn" data-close aria-label="Close">${icon.x(18)}</button>
           </div>
         </header>
         <div class="modal-body">
@@ -383,7 +370,7 @@ export function mount(root, arg) {
               <img src="${img.url}" alt="${esc(`${conditionLabel(img.condition)} of problem ${img.problemId}`)}" />
               <svg class="boxes" id="m-boxes" preserveAspectRatio="none" aria-hidden="true"></svg>
             </div></div>
-            <p class="muted small">Dashed boxes are under the tool's flag cut-off, so the app would ask the student to check them.</p>
+            <p class="muted small">Dashed boxes are low-confidence lines.</p>
           </div>
           <div class="m-text">
             <section class="ref-block">
